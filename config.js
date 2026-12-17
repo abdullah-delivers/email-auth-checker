@@ -24,7 +24,7 @@ window.APP_CONFIG = {
     "Sharing keeps this tool free for everyone.",
   /* Live check log endpoint (Phase 1). Paste the deployed backend URL
      here — see backend/README.md. Empty = logging safely paused. */
-  logEndpoint: "",
+  logEndpoint: "https://email-auth-log.abdullah-iyrixtech.workers.dev/log",
   /* "Ask Muhammad" button destinations */
   askLinkedIn: "https://www.linkedin.com/in/muhammad-abdullah-khan-deliverability",
   askFiverr: "https://www.fiverr.com/abdullah_inbox/fix-spf-dkim-dmarc-and-set-up-instantly-or-smartlead-deliverability",
