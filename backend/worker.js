@@ -23,7 +23,7 @@ function cors(origin) {
   return {
     "access-control-allow-origin": ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0],
     "access-control-allow-methods": "POST, GET, OPTIONS",
-    "access-control-allow-headers": "content-type, x-stats-key",
+    "access-control-allow-headers": "content-type, x-stats-key, x-owner-key",
     "content-type": "application/json",
   };
 }
@@ -83,6 +83,8 @@ export default {
       if (!ALLOWED_ORIGINS.includes(origin))
         return json({ error: "origin not allowed" }, 403, origin);
       const LIMIT = 10;
+      if (env.OWNER_KEY && req.headers.get("x-owner-key") === env.OWNER_KEY)
+        return json({ allowed: true, left: 999, limit: LIMIT, owner: true }, 200, origin);
       const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi" }).format(new Date());
       const ipHash = await hashIp(req.headers.get("cf-connecting-ip") || "unknown");
       const key = `tok:${day}:${ipHash}`;

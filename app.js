@@ -116,10 +116,21 @@
      clearing browser cache cannot refill them. Falls back to the
      local count only if the backend is unreachable. */
   const backendBase = () => (cfg.logEndpoint || "").replace(/\/log$/, "");
+  /* Owner mode: visit once with ?owner=YOUR_KEY and this browser
+     is remembered as the owner — unlimited checks. */
+  const ownerParam = new URLSearchParams(location.search).get("owner");
+  if (ownerParam) {
+    localStorage.setItem("eac-owner", ownerParam);
+    history.replaceState(null, "", location.pathname);
+  }
+  const ownerHeaders = () => {
+    const k = localStorage.getItem("eac-owner");
+    return k ? { "x-owner-key": k } : {};
+  };
   async function serverClaim() {
     if (!backendBase()) return null;
     try {
-      const r = await fetch(backendBase() + "/claim", { method: "POST" });
+      const r = await fetch(backendBase() + "/claim", { method: "POST", headers: ownerHeaders() });
       if (!r.ok) return null;
       return await r.json();
     } catch (e) { return null; }
@@ -127,10 +138,11 @@
   async function syncServerTokens() {
     if (!backendBase()) return;
     try {
-      const r = await fetch(backendBase() + "/tokens");
+      const r = await fetch(backendBase() + "/tokens", { headers: ownerHeaders() });
       if (!r.ok) return;
       const d = await r.json();
-      if (typeof d.left === "number") saveTokens({ day: todayKey(), left: d.left });
+      if (d.owner) { $("tokens").textContent = "👑 Owner mode — unlimited checks"; $("tokens").classList.remove("low"); }
+      else if (typeof d.left === "number") saveTokens({ day: todayKey(), left: d.left });
     } catch (e) {}
   }
   syncServerTokens();
@@ -181,7 +193,8 @@
     SFX.start();
     const claim = await serverClaim();
     if (claim) {
-      saveTokens({ day: todayKey(), left: claim.left });
+      if (claim.owner) { $("tokens").textContent = "👑 Owner mode — unlimited checks"; }
+      else saveTokens({ day: todayKey(), left: claim.left });
       if (!claim.allowed) { showTokenPopup(); return; }
     } else {
       const st = tokenState();
