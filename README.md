@@ -25,7 +25,9 @@ Download this repo (green **Code** button → **Download ZIP**), extract it,
 and double-click **`index.html`**. That's all — it runs in any browser on
 Windows, Mac, Linux, or a phone, with no installs and no server. Type a
 domain, hit **Check Domain**, and you get a score out of 100 with a
-plain-words card for SPF, DKIM, DMARC and MX. DKIM selector auto-detects
+plain-words card for SPF, DKIM, DMARC and MX — each card includes
+step-by-step **"How to improve"** suggestions with example records, plus a
+prioritised improvement plan for the domain. DKIM selector auto-detects
 common providers, and you can copy the full report in one click.
 
 It can also be hosted free with GitHub Pages (Settings → Pages → deploy

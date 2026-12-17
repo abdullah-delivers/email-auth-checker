@@ -53,7 +53,7 @@
     const selector = sel.value === "custom" ? ($("customSel").value.trim() || "auto") : sel.value;
     const btn = $("go");
     btn.disabled = true; btn.textContent = "Checking… 🔍";
-    $("grid").innerHTML = ""; $("scorebar").style.display = "none"; $("actions").style.display = "none";
+    $("grid").innerHTML = ""; $("scorebar").style.display = "none"; $("actions").style.display = "none"; $("plan").style.display = "none";
 
     const { domain, results } = await window.EmailAuthChecker.runAll(raw, selector);
     $("domain").value = domain;
@@ -66,6 +66,7 @@
         <h3>${r.title}</h3><p>${r.detail}</p>
         ${r.meter !== undefined ? `<div class="meter"><i data-w="${r.meter * 100}"></i></div>` : ""}
         ${r.record ? `<div class="record">${r.record.replace(/</g, "&lt;")}</div>` : ""}
+        ${r.fixes && r.fixes.length ? `<div class="fixes"><h4>${r.status === "PASS" ? "💡 Keep it strong" : "🔧 How to improve"}</h4><ol>${r.fixes.map((f) => `<li>${f.replace(/</g, "&lt;")}</li>`).join("")}</ol></div>` : ""}
       </article>`).join("");
     requestAnimationFrame(() => {
       document.querySelectorAll(".card").forEach((c) => c.classList.add("show"));
@@ -87,9 +88,18 @@
       if (shown >= score) clearInterval(tick);
     }, 22);
 
+    const todo = results.filter((r) => r.status === "FAIL" || r.status === "WARN");
+    $("plan").innerHTML = todo.length
+      ? `<h2>🎯 Your improvement plan for ${domain}</h2><p>Do these in order — biggest impact first:</p><ol>` +
+        todo.map((r) => `<li><b>${r.label}</b> — ${r.title}. ${r.fixes && r.fixes[0] ? r.fixes[0] : ""}</li>`).join("") +
+        `</ol><p class="plan-note">Full step-by-step fixes are inside each card above. After changing DNS, wait 15–60 minutes and re-check.</p>`
+      : `<h2>🎉 Nothing to improve</h2><p>${domain} passes every check. Re-check after adding any new sending tool, and rotate DKIM keys every 6–12 months.</p>`;
+    $("plan").style.display = "block";
+
     lastReport = `Email authentication report for ${domain}\n` +
       results.map((r) => `[${r.status}] ${r.label} — ${r.title}\n${r.detail}` +
-        (r.record ? `\n${r.record}` : "")).join("\n\n") +
+        (r.record ? `\n${r.record}` : "") +
+        (r.fixes && r.fixes.length ? `\nHow to improve:\n` + r.fixes.map((f, i) => `${i + 1}. ${f}`).join("\n") : "")).join("\n\n") +
       `\n\nScore: ${score}/100 · Checked with ${cfg.appName} by ${cfg.author}`;
     $("actions").style.display = "flex";
 

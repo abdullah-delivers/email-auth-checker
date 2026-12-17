@@ -32,10 +32,23 @@
     );
     if (!records.length)
       return { status: "FAIL", title: "No SPF record found",
-        detail: "Receivers cannot verify who may send for this domain. Add one SPF TXT record listing your sending services." };
+        detail: "Receivers cannot verify who may send for this domain.",
+        fixes: [
+          "In your DNS host (Cloudflare, GoDaddy, Namecheap…), add a TXT record on the root domain (@).",
+          "Google Workspace example: v=spf1 include:_spf.google.com ~all",
+          "Microsoft 365 example: v=spf1 include:spf.protection.outlook.com ~all",
+          "Sending from more than one service? Combine them in the SAME record, one include: per service.",
+          "Wait 15–60 minutes for DNS to spread, then re-check here.",
+        ] };
     if (records.length > 1)
       return { status: "FAIL", title: `${records.length} SPF records found`,
-        detail: "Only ONE SPF record is allowed — receivers may fail all of them. Merge them into a single record.",
+        detail: "Only ONE SPF record is allowed — receivers may fail all of them.",
+        fixes: [
+          "Open your DNS TXT records and find every record starting with v=spf1.",
+          "Merge all include: parts into ONE record, e.g. v=spf1 include:_spf.google.com include:sendgrid.net ~all",
+          "Delete the extra SPF records — keep exactly one.",
+          "Re-check here after 15–60 minutes.",
+        ],
         record: records.join("\n") };
     const rec = records[0];
     let lookups = ["include:", "a:", "mx:", "ptr:", "exists:", "redirect="]
@@ -46,11 +59,22 @@
     if (rec.trim().endsWith("+all")) notes.push("+all means ANY server may send as you. This is a security hole — change it.");
     else if (rec.includes("~all")) notes.push("~all (softfail) — fine while warming up, tighten to -all when stable.");
     else if (rec.includes("-all")) notes.push("-all (hardfail) — strict and correct for a settled setup.");
+    const fixes = [];
+    if (lookups > 10) fixes.push(
+      "Remove include: entries for services you no longer send from — old CRMs and tools are the usual culprits.",
+      "Replace nested includes with the provider's flattened record if they offer one.",
+      "Aim for 8/10 or lower so future tools have room.");
+    if (rec.includes("+all")) fixes.push(
+      "Change +all to ~all today — +all lets anyone on the internet send as you.",
+      "Once your sending is stable for a few weeks, tighten ~all to -all.");
+    else if (rec.includes("~all")) fixes.push(
+      "When warmup is done and volume is stable, tighten ~all to -all for full protection.");
+    if (!fixes.length) fixes.push("Nothing to fix. Re-check after adding any new sending tool.");
     const fail = lookups > 10 || rec.includes("+all");
     return { status: fail ? "FAIL" : "PASS",
       title: fail ? "SPF needs fixing" : "SPF looks healthy",
       detail: `Lookups: ${lookups}/10. ${notes.join(" ")}`, record: rec,
-      meter: Math.min(lookups, 10) / 10 };
+      meter: Math.min(lookups, 10) / 10, fixes };
   }
 
   async function dkimAt(domain, selector) {
@@ -71,17 +95,35 @@
       const key = rec.includes("p=") ? rec.split("p=")[1].trim() : "";
       if (!key)
         return { status: "FAIL", title: "DKIM key is empty",
-          detail: `Selector '${sel}' exists but the public key (p=) is empty — signing is revoked or broken.`, record: rec };
+          detail: `Selector '${sel}' exists but the public key (p=) is empty — signing is revoked or broken.`,
+          fixes: [
+            "In your sending platform (Google Admin, Microsoft 365, Instantly, Smartlead…), regenerate the DKIM key.",
+            `Publish the new TXT record at ${sel}._domainkey with the full p= value the platform gives you.`,
+            "Turn DKIM signing ON in the platform after the record is live.",
+            "Re-check here after 15–60 minutes.",
+          ], record: rec };
       const strong = key.length > 300;
       return { status: strong ? "PASS" : "WARN",
         title: strong ? "DKIM signing verified" : "DKIM works, but key is weak",
         detail: `Selector '${sel}' resolves, key looks ${strong ? "2048-bit or stronger" : "1024-bit — upgrade to 2048-bit for safety"}.`,
+        fixes: strong
+          ? ["Nothing to fix. Rotate the key every 6–12 months for good hygiene."]
+          : ["In your sending platform, generate a new 2048-bit DKIM key (Google Admin: Apps → Gmail → Authenticate email).",
+             "Publish the new key under a new selector, switch signing to it, then remove the old 1024-bit record.",
+             "Re-check here — the key should then read 2048-bit."],
         record: rec.length > 180 ? rec.slice(0, 180) + "…" : rec };
     }
     return { status: "FAIL", title: "No DKIM key found",
       detail: auto
         ? `Tried common selectors (${tried.join(", ")}) — none resolved. Check your sending platform for its selector name, then test it directly.`
-        : `No DKIM key at ${selector}._domainkey.${domain}. The selector name may be wrong — try Auto-detect.` };
+        : `No DKIM key at ${selector}._domainkey.${domain}. The selector name may be wrong — try Auto-detect.`,
+      fixes: [
+        "Open your sending platform's DKIM settings and copy the exact selector + TXT value it shows.",
+        "Google Workspace: Admin console → Apps → Google Workspace → Gmail → Authenticate email → generate key (selector: google).",
+        "Microsoft 365: Defender portal → Email authentication → DKIM → enable, then add the two CNAME records it gives you.",
+        "Instantly/Smartlead: add the domain there and publish the DKIM records they generate, exactly as shown.",
+        "Add the record in your DNS host, wait 15–60 minutes, then re-check here.",
+      ] };
   }
 
   async function checkDMARC(domain) {
@@ -90,7 +132,13 @@
     );
     if (!records.length)
       return { status: "FAIL", title: "No DMARC record",
-        detail: "Gmail/Yahoo require DMARC for bulk senders, and spoofers love its absence. Start with p=none + reports, then tighten." };
+        detail: "Gmail/Yahoo require DMARC for bulk senders, and spoofers love its absence.",
+        fixes: [
+          "Add a TXT record at _dmarc in your DNS host.",
+          `Start safe: v=DMARC1; p=none; rua=mailto:dmarc@${domain}`,
+          "Read the aggregate reports for 1–2 weeks to see every service sending as you.",
+          "Fix anything failing SPF/DKIM alignment, then move p=none → p=quarantine → p=reject, a few weeks apart.",
+        ] };
     const rec = records[0];
     const m = rec.replace(/\s/g, "").match(/(?:^|;)p=([a-z]+)/i);
     const policy = m ? m[1].toLowerCase() : "?";
@@ -100,7 +148,16 @@
       reject: "p=reject blocks failing mail outright. Strongest protection.",
     }[policy] || "";
     const noRua = !rec.includes("rua=");
-    return { status: policy === "quarantine" || policy === "reject" ? "PASS" : "WARN",
+    const fixes = [];
+    if (policy === "none") fixes.push(
+      "Check your rua reports: if all your real mail passes SPF/DKIM alignment, move to p=quarantine.",
+      "After 2–4 clean weeks on quarantine, move to p=reject for full anti-spoofing protection.");
+    else if (policy === "quarantine") fixes.push(
+      "If reports show no legitimate mail failing, upgrade to p=reject — the strongest setting.");
+    if (noRua) fixes.push(
+      `Add a reporting address so you can see who sends as you: rua=mailto:dmarc@${domain}`);
+    if (!fixes.length) fixes.push("Nothing to fix — this is the strongest DMARC setup. Keep an eye on reports monthly.");
+    return { status: policy === "quarantine" || policy === "reject" ? "PASS" : "WARN", fixes,
       title: `DMARC policy: ${policy}`,
       detail: notes + (noRua ? " No rua= reporting address — you are flying blind." : " Reports are being collected (rua= present)."),
       record: rec };
@@ -110,9 +167,17 @@
     const records = await dns(domain, "MX");
     if (!records.length)
       return { status: "WARN", title: "No MX records",
-        detail: "This domain cannot receive mail. Fine for send-only domains — a problem if people reply to it." };
+        detail: "This domain cannot receive mail. Fine for send-only domains — a problem if people reply to it.",
+        fixes: [
+          "If people should reply to this domain, add MX records from your mailbox provider.",
+          "Google Workspace: MX 1 smtp.google.com",
+          "Microsoft 365: use the MX value shown in the Microsoft 365 admin center for your domain.",
+          "Pure send-only domain? Leave it — but make sure reply-to addresses point to a domain that can receive.",
+        ] };
     return { status: "PASS", title: "Domain can receive mail",
-      detail: `${records.length} mail server(s) found.`, record: records.sort().slice(0, 4).join("\n") };
+      detail: `${records.length} mail server(s) found.`,
+      fixes: ["Nothing to fix. If you change mailbox providers, update MX first and old records must be removed."],
+      record: records.sort().slice(0, 4).join("\n") };
   }
 
   /* Run all checks. Returns [{id,label,status,title,detail,record}] */
