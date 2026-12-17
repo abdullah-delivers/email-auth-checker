@@ -33,6 +33,41 @@
   }
   renderChips();
 
+
+  /* ---- Token system: N free checks per user per day (config.js) ---- */
+  const todayKey = () => new Date().toISOString().slice(0, 10);
+  function tokenState() {
+    let st = {};
+    try { st = JSON.parse(localStorage.getItem("eac-tokens") || "{}"); } catch (e) {}
+    if (st.day !== todayKey()) st = { day: todayKey(), left: cfg.dailyTokens };
+    return st;
+  }
+  function saveTokens(st) { localStorage.setItem("eac-tokens", JSON.stringify(st)); renderTokens(); }
+  function renderTokens() {
+    const left = tokenState().left;
+    const el = $("tokens");
+    el.textContent = `🎟️ ${left} / ${cfg.dailyTokens} free tokens left today`;
+    el.classList.toggle("low", left <= 2);
+  }
+  function showTokenPopup() {
+    $("tokenTitle").textContent = cfg.tokenPopupTitle;
+    $("tokenMsg").textContent = cfg.tokenPopupMessage;
+    const reset = new Date(); reset.setHours(24, 0, 0, 0);
+    const hrs = Math.max(1, Math.round((reset - Date.now()) / 3600000));
+    $("tokenReset").textContent = `Your ${cfg.dailyTokens} tokens refill in about ${hrs} hour${hrs === 1 ? "" : "s"} (midnight).`;
+    $("tokenModal").style.display = "flex";
+  }
+  $("closeModal").addEventListener("click", () => ($("tokenModal").style.display = "none"));
+  $("tokenModal").addEventListener("click", (e) => {
+    if (e.target === $("tokenModal")) $("tokenModal").style.display = "none";
+  });
+  $("shareBtn").addEventListener("click", async (e) => {
+    const text = `Check your domain's SPF, DKIM, DMARC & MX free: ${location.href}`;
+    if (navigator.share) { try { await navigator.share({ title: cfg.appName, text, url: location.href }); } catch (err) {} }
+    else { await navigator.clipboard.writeText(text); e.target.textContent = "Link copied ✅"; }
+  });
+  renderTokens();
+
   const ICONS = { spf: "🛡️", dkim: "✍️", dmarc: "🚦", mx: "📬" };
   const POINTS = { PASS: 25, WARN: 14, FAIL: 0, ERROR: 0 };
 
@@ -50,6 +85,9 @@
   async function run() {
     const raw = $("domain").value.trim();
     if (!raw) { $("domain").focus(); $("domain").style.borderColor = "#ef4444"; return; }
+    const st = tokenState();
+    if (st.left <= 0) { showTokenPopup(); return; }
+    st.left -= 1; saveTokens(st);
     const selector = sel.value === "custom" ? ($("customSel").value.trim() || "auto") : sel.value;
     const btn = $("go");
     btn.disabled = true; btn.textContent = "Checking… 🔍";

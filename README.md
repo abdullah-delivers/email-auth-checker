@@ -27,7 +27,9 @@ Windows, Mac, Linux, or a phone, with no installs and no server. Type a
 domain, hit **Check Domain**, and you get a score out of 100 with a
 plain-words card for SPF, DKIM, DMARC and MX — each card includes
 step-by-step **"How to improve"** suggestions with example records, plus a
-prioritised improvement plan for the domain. DKIM selector auto-detects
+prioritised improvement plan for the domain. Each visitor gets **10 free
+tokens (checks) per day**; after that a friendly popup asks them to let
+others try and come back tomorrow when tokens refill. DKIM selector auto-detects
 common providers, and you can copy the full report in one click.
 
 It can also be hosted free with GitHub Pages (Settings → Pages → deploy
