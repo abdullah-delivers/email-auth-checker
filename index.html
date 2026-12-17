@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Email Auth Checker</title>
+<meta name="description" content="Check SPF, DKIM, DMARC and MX for any domain — free, in your browser, explained in plain words.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📧</text></svg>">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bg">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+</div>
+
+<div class="wrap">
+  <header>
+    <div class="logo">📧</div>
+    <h1 id="appName">Email Auth Checker</h1>
+    <p class="tagline" id="tagline"></p>
+  </header>
+
+  <section class="panel">
+    <div class="row">
+      <input type="text" id="domain" placeholder="Enter a domain — e.g. yourcompany.com"
+             autocomplete="off" autocapitalize="off" spellcheck="false">
+      <select id="selector" title="DKIM selector"></select>
+      <input type="text" id="customSel" placeholder="selector name" style="display:none;flex:0 1 170px">
+      <button class="go" id="go">Check Domain 🚀</button>
+    </div>
+    <p class="hint">Runs 100% in your browser via DNS-over-HTTPS — no installs, no sign-up, works on any system. Just open this file.</p>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <section class="scorebar" id="scorebar">
+    <svg class="ring" viewBox="0 0 100 100">
+      <defs>
+        <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ff6b6b"/><stop offset="35%" stop-color="#f59e0b"/>
+          <stop offset="65%" stop-color="#22c55e"/><stop offset="100%" stop-color="#06b6d4"/>
+        </linearGradient>
+      </defs>
+      <circle class="track" cx="50" cy="50" r="42"></circle>
+      <circle class="val" id="ringVal" cx="50" cy="50" r="42"></circle>
+      <text id="scoreNum" x="50" y="59">0</text>
+    </svg>
+    <div class="verdict"><span id="verdictHead"></span><small id="verdictSub"></small></div>
+  </section>
+
+  <section class="grid" id="grid"></section>
+
+  <div class="actions" id="actions">
+    <button id="copyBtn">📋 Copy report</button>
+    <button id="againBtn">🔄 Check another domain</button>
+  </div>
+
+  <footer>
+    <p class="msg" id="footerMsg"></p>
+    <p class="by">Built with ❤️ by <b id="author"></b><br>
+      <span id="authorRole"></span><br>
+      <a id="authorLink" target="_blank" rel="noopener">LinkedIn</a> ·
+      <a id="repoLink" target="_blank" rel="noopener">GitHub</a>
+    </p>
+  </footer>
+</div>
+
+<script src="config.js"></script>
+<script src="checker.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

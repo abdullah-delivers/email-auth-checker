@@ -1,0 +1,21 @@
+/* ============================================================
+   Email Auth Checker — CONFIG
+   Edit this file to update branding, selectors, or messages.
+   No other file needs to change for these updates.
+   ============================================================ */
+window.APP_CONFIG = {
+  appName: "Email Auth Checker",
+  tagline: "SPF · DKIM · DMARC · MX — checked in seconds, explained in plain words.",
+  author: "Muhammad Abdullah Khan",
+  authorRole: "Email Deliverability Engineer & Cyber Security Graduate",
+  authorLink: "https://www.linkedin.com/in/muhammad-abdullah-khan-deliverability",
+  repoLink: "https://github.com/abdullah-delivers/email-auth-checker",
+  footerMessage:
+    "Built to help people fix the invisible problems that silence their emails. " +
+    "If this tool saved your inbox today, pass it on — knowledge grows when it is shared.",
+  /* Selectors tried automatically when "Auto-detect" is chosen.
+     Add new providers here anytime. */
+  commonSelectors: ["google", "selector1", "selector2", "default", "k1", "s1", "mail", "dkim"],
+  /* DNS-over-HTTPS endpoint. Swap provider here if ever needed. */
+  dohEndpoint: "https://cloudflare-dns.com/dns-query",
+};

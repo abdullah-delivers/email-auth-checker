@@ -19,12 +19,39 @@ problem was a broken DNS record nobody had looked at. This tool looks.
   smoke detector with no battery.
 - **MX** — whether the domain can receive mail at all.
 
-## Usage
+## Usage — Web UI (easiest)
+
+Download this repo (green **Code** button → **Download ZIP**), extract it,
+and double-click **`index.html`**. That's all — it runs in any browser on
+Windows, Mac, Linux, or a phone, with no installs and no server. Type a
+domain, hit **Check Domain**, and you get a score out of 100 with a
+plain-words card for SPF, DKIM, DMARC and MX. DKIM selector auto-detects
+common providers, and you can copy the full report in one click.
+
+It can also be hosted free with GitHub Pages (Settings → Pages → deploy
+from `main`), giving anyone a live link.
+
+## Usage — Command line
 
 ```bash
 python3 checker.py yourdomain.com
 python3 checker.py yourdomain.com --dkim-selector selector1
 ```
+
+## Project structure (easy to update)
+
+| File | What it holds |
+|---|---|
+| `index.html` | Page structure |
+| `styles.css` | All colours, layout and animations |
+| `app.js` | UI behaviour (cards, score ring, copy report) |
+| `checker.js` | DNS checking logic used by the UI |
+| `config.js` | Branding, author, footer message, DKIM selector list |
+| `checker.py` | The same checks as a Python CLI |
+
+Want a new check? Add a function in `checker.js` (and `checker.py`).
+New provider selector or wording change? Edit `config.js` only.
+New look? Edit `styles.css` only. Each layer updates independently.
 
 No installs needed — it uses DNS-over-HTTPS, so it runs anywhere Python 3
 does. Common DKIM selectors: `google` (Google Workspace), `selector1` /
