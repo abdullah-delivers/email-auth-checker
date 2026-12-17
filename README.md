@@ -52,10 +52,19 @@ python3 checker.py yourdomain.com --dkim-selector selector1
 | `checker.js` | DNS checking logic used by the UI |
 | `config.js` | Branding, author, footer message, DKIM selector list |
 | `checker.py` | The same checks as a Python CLI |
+| `analytics.js` | Anonymous live check log + send queue with retry/backoff |
+| `backend/` | Free Cloudflare Worker receiving the log (see its README) |
 
 Want a new check? Add a function in `checker.js` (and `checker.py`).
 New provider selector or wording change? Edit `config.js` only.
 New look? Edit `styles.css` only. Each layer updates independently.
+
+Traffic & security: checks run one at a time through a queue, results are
+cached for 5 minutes, log events send sequentially with exponential-backoff
+retry, and all rendered DNS data is HTML-escaped under a strict
+Content-Security-Policy. The backend validates every payload, rate-limits
+per IP, hashes IPs, auto-deletes logs after 90 days, and protects stats
+with a secret key.
 
 No installs needed — it uses DNS-over-HTTPS, so it runs anywhere Python 3
 does. Common DKIM selectors: `google` (Google Workspace), `selector1` /

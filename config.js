@@ -22,6 +22,12 @@ window.APP_CONFIG = {
   tokenPopupMessage:
     "Please let others try too — come back tomorrow and your tokens will be refilled. " +
     "Sharing keeps this tool free for everyone.",
+  /* Live check log endpoint (Phase 1). Paste the deployed backend URL
+     here — see backend/README.md. Empty = logging safely paused. */
+  logEndpoint: "",
+  /* "Ask Muhammad" button destinations */
+  askLinkedIn: "https://www.linkedin.com/in/muhammad-abdullah-khan-deliverability",
+  askFiverr: "https://www.fiverr.com/abdullah_inbox/fix-spf-dkim-dmarc-and-set-up-instantly-or-smartlead-deliverability",
   /* DNS-over-HTTPS endpoint. Swap provider here if ever needed. */
   dohEndpoint: "https://cloudflare-dns.com/dns-query",
 };

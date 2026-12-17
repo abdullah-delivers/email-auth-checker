@@ -109,3 +109,6 @@ footer a:hover{text-decoration:underline}
   color:#fff;background:var(--grad);background-size:250% 100%;transition:.25s}
 .modal-btns button:hover{background-position:90% 0;transform:translateY(-2px)}
 .modal-btns button.ghost{background:#fff;color:var(--ink);border:2px solid #e5e7eb}
+
+.actions button.ask{background:var(--grad);background-size:250% 100%;border-color:transparent;font-weight:900}
+.actions button.ask:hover{background-position:90% 0;color:#fff}

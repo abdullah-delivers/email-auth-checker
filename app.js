@@ -68,6 +68,8 @@
   });
   renderTokens();
 
+  const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const ICONS = { spf: "🛡️", dkim: "✍️", dmarc: "🚦", mx: "📬" };
   const POINTS = { PASS: 25, WARN: 14, FAIL: 0, ERROR: 0 };
 
@@ -82,9 +84,33 @@
       "Anyone could spoof it and real mail likely lands in spam. Start with SPF, DKIM and DMARC today."];
   }
 
+  let running = false;
+  const runQueue = [];
+  const resultCache = new Map(); // domain+selector -> {at, data} 5-min cache
   async function run() {
+    if (running) {
+      if (runQueue.length < 3) {
+        runQueue.push($("domain").value);
+        $("go").textContent = `Queued (${runQueue.length}) ⏳`;
+      }
+      return;
+    }
+    running = true;
+    try { await runOnce(); }
+    finally {
+      running = false;
+      if (runQueue.length) { $("domain").value = runQueue.shift(); run(); }
+    }
+  }
+  async function runOnce() {
     const raw = $("domain").value.trim();
     if (!raw) { $("domain").focus(); $("domain").style.borderColor = "#ef4444"; return; }
+    const clean = window.EmailAuthChecker.cleanDomain(raw);
+    if (!window.EmailAuthLog.validDomain(clean)) {
+      $("domain").style.borderColor = "#ef4444";
+      $("domain").focus();
+      return;
+    }
     const st = tokenState();
     if (st.left <= 0) { showTokenPopup(); return; }
     st.left -= 1; saveTokens(st);
@@ -93,7 +119,16 @@
     btn.disabled = true; btn.textContent = "Checking… 🔍";
     $("grid").innerHTML = ""; $("scorebar").style.display = "none"; $("actions").style.display = "none"; $("plan").style.display = "none";
 
-    const { domain, results } = await window.EmailAuthChecker.runAll(raw, selector);
+    const cacheKey = clean + "|" + selector;
+    const hit = resultCache.get(cacheKey);
+    let domain, results;
+    if (hit && Date.now() - hit.at < 5 * 60 * 1000) {
+      ({ domain, results } = hit.data);
+    } else {
+      ({ domain, results } = await window.EmailAuthChecker.runAll(raw, selector));
+      resultCache.set(cacheKey, { at: Date.now(), data: { domain, results } });
+      if (resultCache.size > 50) resultCache.delete(resultCache.keys().next().value);
+    }
     $("domain").value = domain;
 
     /* Cards, staggered kinetic entry */
@@ -101,10 +136,10 @@
       <article class="card ${r.status}" style="animation-delay:${i * 0.14}s">
         <div class="top"><span class="label">${ICONS[r.id]} ${r.label}</span>
         <span class="badge ${r.status}">${r.status}</span></div>
-        <h3>${r.title}</h3><p>${r.detail}</p>
+        <h3>${esc(r.title)}</h3><p>${esc(r.detail)}</p>
         ${r.meter !== undefined ? `<div class="meter"><i data-w="${r.meter * 100}"></i></div>` : ""}
-        ${r.record ? `<div class="record">${r.record.replace(/</g, "&lt;")}</div>` : ""}
-        ${r.fixes && r.fixes.length ? `<div class="fixes"><h4>${r.status === "PASS" ? "💡 Keep it strong" : "🔧 How to improve"}</h4><ol>${r.fixes.map((f) => `<li>${f.replace(/</g, "&lt;")}</li>`).join("")}</ol></div>` : ""}
+        ${r.record ? `<div class="record">${esc(r.record)}</div>` : ""}
+        ${r.fixes && r.fixes.length ? `<div class="fixes"><h4>${r.status === "PASS" ? "💡 Keep it strong" : "🔧 How to improve"}</h4><ol>${r.fixes.map((f) => `<li>${esc(f)}</li>`).join("")}</ol></div>` : ""}
       </article>`).join("");
     requestAnimationFrame(() => {
       document.querySelectorAll(".card").forEach((c) => c.classList.add("show"));
@@ -128,12 +163,13 @@
 
     const todo = results.filter((r) => r.status === "FAIL" || r.status === "WARN");
     $("plan").innerHTML = todo.length
-      ? `<h2>🎯 Your improvement plan for ${domain}</h2><p>Do these in order — biggest impact first:</p><ol>` +
-        todo.map((r) => `<li><b>${r.label}</b> — ${r.title}. ${r.fixes && r.fixes[0] ? r.fixes[0] : ""}</li>`).join("") +
+      ? `<h2>🎯 Your improvement plan for ${esc(domain)}</h2><p>Do these in order — biggest impact first:</p><ol>` +
+        todo.map((r) => `<li><b>${esc(r.label)}</b> — ${esc(r.title)}. ${r.fixes && r.fixes[0] ? esc(r.fixes[0]) : ""}</li>`).join("") +
         `</ol><p class="plan-note">Full step-by-step fixes are inside each card above. After changing DNS, wait 15–60 minutes and re-check.</p>`
-      : `<h2>🎉 Nothing to improve</h2><p>${domain} passes every check. Re-check after adding any new sending tool, and rotate DKIM keys every 6–12 months.</p>`;
+      : `<h2>🎉 Nothing to improve</h2><p>${esc(domain)} passes every check. Re-check after adding any new sending tool, and rotate DKIM keys every 6–12 months.</p>`;
     $("plan").style.display = "block";
 
+    window.EmailAuthLog.logCheck(domain, score, results);
     lastReport = `Email authentication report for ${domain}\n` +
       results.map((r) => `[${r.status}] ${r.label} — ${r.title}\n${r.detail}` +
         (r.record ? `\n${r.record}` : "") +
@@ -155,6 +191,12 @@
     await navigator.clipboard.writeText(lastReport);
     e.target.textContent = "Copied ✅";
     setTimeout(() => (e.target.textContent = "📋 Copy report"), 1800);
+  });
+  $("askBtn").addEventListener("click", async (e) => {
+    try { await navigator.clipboard.writeText(lastReport); } catch (err) {}
+    e.target.textContent = "Report copied — paste it to Muhammad 💬";
+    window.open(cfg.askLinkedIn, "_blank", "noopener");
+    setTimeout(() => (e.target.textContent = "💬 Ask Muhammad to fix this"), 3500);
   });
   $("againBtn").addEventListener("click", () => {
     $("domain").value = ""; $("domain").focus();

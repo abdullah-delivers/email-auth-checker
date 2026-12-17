@@ -6,6 +6,8 @@
 <title>Email Auth Checker</title>
 <meta name="description" content="Check SPF, DKIM, DMARC and MX for any domain — free, in your browser, explained in plain words.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📧</text></svg>">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://cloudflare-dns.com https:; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -28,7 +30,7 @@
       <input type="text" id="customSel" placeholder="selector name" style="display:none;flex:0 1 170px">
       <button class="go" id="go">Check Domain 🚀</button>
     </div>
-    <p class="hint">Runs 100% in your browser via DNS-over-HTTPS — no installs, no sign-up, works on any system. Just open this file.</p>
+    <p class="hint">Runs in your browser via DNS-over-HTTPS — no installs, no sign-up. Anonymous check stats (domain, score, issues) are logged to improve the tool; no personal data is collected.</p>
     <div class="chips" id="chips"></div>
     <div class="tokens" id="tokens" title="Free checks left today"></div>
   </section>
@@ -55,6 +57,7 @@
   <div class="actions" id="actions">
     <button id="copyBtn">📋 Copy report</button>
     <button id="againBtn">🔄 Check another domain</button>
+    <button id="askBtn" class="ask">💬 Ask Muhammad to fix this</button>
   </div>
 
   <footer>
@@ -82,6 +85,7 @@
 
 <script src="config.js"></script>
 <script src="checker.js"></script>
+<script src="analytics.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
