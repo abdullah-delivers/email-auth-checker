@@ -76,6 +76,26 @@ export default {
       }, 200, origin);
     }
 
+    /* ---- Server-side daily tokens: POST /claim, GET /tokens ----
+       Counted per hashed IP in KV, so clearing browser cache
+       cannot refill tokens. Resets at midnight Pakistan time. */
+    if (url.pathname === "/claim" || url.pathname === "/tokens") {
+      if (!ALLOWED_ORIGINS.includes(origin))
+        return json({ error: "origin not allowed" }, 403, origin);
+      const LIMIT = 10;
+      const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi" }).format(new Date());
+      const ipHash = await hashIp(req.headers.get("cf-connecting-ip") || "unknown");
+      const key = `tok:${day}:${ipHash}`;
+      let used = Number((await env.LOGS.get(key)) || 0);
+      if (url.pathname === "/claim" && req.method === "POST") {
+        if (used >= LIMIT) return json({ allowed: false, left: 0, limit: LIMIT }, 200, origin);
+        used += 1;
+        await env.LOGS.put(key, String(used), { expirationTtl: 60 * 60 * 48 });
+      }
+      return json({ allowed: used < LIMIT || url.pathname === "/tokens",
+        left: Math.max(0, LIMIT - used), limit: LIMIT }, 200, origin);
+    }
+
     /* ---- Report intake: POST /log ---- */
     if (req.method !== "POST" || url.pathname !== "/log")
       return json({ error: "not found" }, 404, origin);

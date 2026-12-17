@@ -34,6 +34,49 @@
   renderChips();
 
 
+
+  /* ---- Tunes: tiny synth sounds, no audio files ---- */
+  let audioCtx = null;
+  let soundOn = localStorage.getItem("eac-sound") !== "off";
+  function renderSoundBtn() { $("soundBtn").textContent = soundOn ? "🔊" : "🔇"; }
+  renderSoundBtn();
+  $("soundBtn").addEventListener("click", () => {
+    soundOn = !soundOn;
+    localStorage.setItem("eac-sound", soundOn ? "on" : "off");
+    renderSoundBtn();
+    if (soundOn) tune([660, 880], 0.09);
+  });
+  function tone(freq, at, dur, type, vol) {
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(vol || 0.12, at + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    o.connect(g).connect(audioCtx.destination);
+    o.start(at); o.stop(at + dur + 0.05);
+  }
+  function tune(notes, step, type, vol) {
+    if (!soundOn) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const t0 = audioCtx.currentTime + 0.02;
+      notes.forEach((f, i) => tone(f, t0 + i * (step || 0.11), 0.22, type, vol));
+    } catch (e) {}
+  }
+  const SFX = {
+    click: () => tune([520], 0.05, "triangle", 0.06),
+    start: () => tune([392, 523, 659], 0.09, "triangle", 0.1),
+    pass: () => tune([784, 1047], 0.1, "sine", 0.1),
+    warn: () => tune([587, 494], 0.13, "triangle", 0.1),
+    fail: () => tune([233, 175], 0.16, "sawtooth", 0.05),
+    fanfare: (score) => tune(score >= 90 ? [523, 659, 784, 1047, 1319] :
+      score >= 65 ? [523, 659, 784] : score >= 35 ? [440, 523] : [330, 262], 0.12, "triangle", 0.12),
+    popup: () => tune([880, 880, 1175], 0.11, "sine", 0.09),
+    copy: () => tune([988, 1319], 0.08, "sine", 0.09),
+    queued: () => tune([440, 440], 0.12, "triangle", 0.07),
+  };
+
   /* ---- Token system: N free checks per user per day (config.js) ---- */
   const todayKey = () => new Date().toISOString().slice(0, 10);
   function tokenState() {
@@ -50,6 +93,7 @@
     el.classList.toggle("low", left <= 2);
   }
   function showTokenPopup() {
+    SFX.popup();
     $("tokenTitle").textContent = cfg.tokenPopupTitle;
     $("tokenMsg").textContent = cfg.tokenPopupMessage;
     const reset = new Date(); reset.setHours(24, 0, 0, 0);
@@ -67,6 +111,29 @@
     else { await navigator.clipboard.writeText(text); e.target.textContent = "Link copied ✅"; }
   });
   renderTokens();
+
+  /* Server-side tokens: counted by the backend per visitor, so
+     clearing browser cache cannot refill them. Falls back to the
+     local count only if the backend is unreachable. */
+  const backendBase = () => (cfg.logEndpoint || "").replace(/\/log$/, "");
+  async function serverClaim() {
+    if (!backendBase()) return null;
+    try {
+      const r = await fetch(backendBase() + "/claim", { method: "POST" });
+      if (!r.ok) return null;
+      return await r.json();
+    } catch (e) { return null; }
+  }
+  async function syncServerTokens() {
+    if (!backendBase()) return;
+    try {
+      const r = await fetch(backendBase() + "/tokens");
+      if (!r.ok) return;
+      const d = await r.json();
+      if (typeof d.left === "number") saveTokens({ day: todayKey(), left: d.left });
+    } catch (e) {}
+  }
+  syncServerTokens();
 
   const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -90,7 +157,7 @@
   async function run() {
     if (running) {
       if (runQueue.length < 3) {
-        runQueue.push($("domain").value);
+        runQueue.push($("domain").value); SFX.queued();
         $("go").textContent = `Queued (${runQueue.length}) ⏳`;
       }
       return;
@@ -111,9 +178,16 @@
       $("domain").focus();
       return;
     }
-    const st = tokenState();
-    if (st.left <= 0) { showTokenPopup(); return; }
-    st.left -= 1; saveTokens(st);
+    SFX.start();
+    const claim = await serverClaim();
+    if (claim) {
+      saveTokens({ day: todayKey(), left: claim.left });
+      if (!claim.allowed) { showTokenPopup(); return; }
+    } else {
+      const st = tokenState();
+      if (st.left <= 0) { showTokenPopup(); return; }
+      st.left -= 1; saveTokens(st);
+    }
     const selector = sel.value === "custom" ? ($("customSel").value.trim() || "auto") : sel.value;
     const btn = $("go");
     btn.disabled = true; btn.textContent = "Checking… 🔍";
@@ -135,19 +209,21 @@
     $("grid").innerHTML = results.map((r, i) => `
       <article class="card ${r.status}" style="animation-delay:${i * 0.14}s">
         <div class="top"><span class="label">${ICONS[r.id]} ${r.label}</span>
-        <span class="badge ${r.status}">${r.status}</span></div>
+        <span class="badge ${r.status}">${r.status} · ${r.points ?? ""}/25</span></div>
         <h3>${esc(r.title)}</h3><p>${esc(r.detail)}</p>
         ${r.meter !== undefined ? `<div class="meter"><i data-w="${r.meter * 100}"></i></div>` : ""}
         ${r.record ? `<div class="record">${esc(r.record)}</div>` : ""}
         ${r.fixes && r.fixes.length ? `<div class="fixes"><h4>${r.status === "PASS" ? "💡 Keep it strong" : "🔧 How to improve"}</h4><ol>${r.fixes.map((f) => `<li>${esc(f)}</li>`).join("")}</ol></div>` : ""}
       </article>`).join("");
+    results.forEach((r, i) => setTimeout(() =>
+      (r.status === "PASS" ? SFX.pass : r.status === "WARN" ? SFX.warn : SFX.fail)(), i * 140 + 120));
     requestAnimationFrame(() => {
       document.querySelectorAll(".card").forEach((c) => c.classList.add("show"));
       document.querySelectorAll(".meter i").forEach((m) => (m.style.width = m.dataset.w + "%"));
     });
 
     /* Score ring count-up */
-    const score = results.reduce((n, r) => n + (POINTS[r.status] || 0), 0);
+    const score = Math.min(100, results.reduce((n, r) => n + (r.points ?? POINTS[r.status] ?? 0), 0));
     const [head, sub] = verdictFor(score);
     $("verdictHead").textContent = `${domain} — ${head}`;
     $("verdictSub").textContent = sub;
@@ -158,7 +234,7 @@
     const tick = setInterval(() => {
       shown = Math.min(score, shown + 2);
       num.textContent = shown;
-      if (shown >= score) clearInterval(tick);
+      if (shown >= score) { clearInterval(tick); SFX.fanfare(score); }
     }, 22);
 
     const todo = results.filter((r) => r.status === "FAIL" || r.status === "WARN");
@@ -188,12 +264,12 @@
   $("go").addEventListener("click", run);
   $("domain").addEventListener("keydown", (e) => { if (e.key === "Enter") run(); });
   $("copyBtn").addEventListener("click", async (e) => {
-    await navigator.clipboard.writeText(lastReport);
+    await navigator.clipboard.writeText(lastReport); SFX.copy();
     e.target.textContent = "Copied ✅";
     setTimeout(() => (e.target.textContent = "📋 Copy report"), 1800);
   });
   $("askBtn").addEventListener("click", async (e) => {
-    try { await navigator.clipboard.writeText(lastReport); } catch (err) {}
+    try { await navigator.clipboard.writeText(lastReport); } catch (err) {} SFX.copy();
     e.target.textContent = "Report copied — paste it to Muhammad 💬";
     window.open(cfg.askLinkedIn, "_blank", "noopener");
     setTimeout(() => (e.target.textContent = "💬 Ask Muhammad to fix this"), 3500);

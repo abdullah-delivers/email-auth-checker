@@ -112,3 +112,8 @@ footer a:hover{text-decoration:underline}
 
 .actions button.ask{background:var(--grad);background-size:250% 100%;border-color:transparent;font-weight:900}
 .actions button.ask:hover{background-position:90% 0;color:#fff}
+
+.sound-btn{margin-left:8px;vertical-align:top;border:0;cursor:pointer;font-size:16px;
+  padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;
+  backdrop-filter:blur(6px);transition:transform .15s}
+.sound-btn:hover{transform:scale(1.12)}
