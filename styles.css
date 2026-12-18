@@ -147,3 +147,11 @@ footer a:hover{text-decoration:underline}
   border:2px dashed #059669;border-radius:14px;padding:16px;text-align:center}
 .bulk-cta a{display:inline-block;margin:8px 6px 0;font-weight:900;color:#fff;text-decoration:none;
   background:linear-gradient(90deg,#059669,#14b8a6);border-radius:11px;padding:11px 20px}
+
+.logo-img{max-width:min(560px,92vw);width:100%;border-radius:18px;box-shadow:0 18px 44px rgba(0,0,0,.35)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.optout{font-weight:700;color:#065f46;cursor:pointer;white-space:nowrap}
+.seo{text-align:left}.seo h2{margin:14px 0 8px}.seo h3{margin:12px 0 4px}
+.seo p{color:#374151;line-height:1.65}
+:focus-visible{outline:3px solid #facc15;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}

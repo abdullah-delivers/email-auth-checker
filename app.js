@@ -111,6 +111,12 @@
     else { await navigator.clipboard.writeText(text); e.target.textContent = "Link copied ✅"; }
   });
   renderTokens();
+  const optOut = $("optOut");
+  if (optOut) {
+    optOut.checked = localStorage.getItem("eac-optout") === "1";
+    optOut.addEventListener("change", () =>
+      localStorage.setItem("eac-optout", optOut.checked ? "1" : "0"));
+  }
 
   /* Server-side tokens: counted by the backend per visitor, so
      clearing browser cache cannot refill them. Falls back to the
@@ -238,7 +244,8 @@
     /* Score ring count-up */
     const score = Math.min(100, results.reduce((n, r) => n + (r.points ?? POINTS[r.status] ?? 0), 0));
     const [head, sub] = verdictFor(score);
-    $("verdictHead").textContent = `${domain} — ${head}`;
+    const grade = score >= 90 ? "A" : score >= 80 ? "B" : score >= 65 ? "C" : score >= 50 ? "D" : "F";
+    $("verdictHead").textContent = `${domain} — Grade ${grade} · ${head}`;
     $("verdictSub").textContent = sub;
     $("scorebar").style.display = "flex";
     const ring = $("ringVal"), num = $("scoreNum");

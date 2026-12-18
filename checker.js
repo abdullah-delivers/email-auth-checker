@@ -21,7 +21,9 @@
     return String(input || "")
       .trim().toLowerCase()
       .replace(/^https?:\/\//, "")
+      .split("@").pop()
       .split("/")[0]
+      .split(":")[0]
       .replace(/^www\./, "")
       .replace(/\.$/, "");
   }
@@ -78,7 +80,7 @@
     else if (lookups > 5) spfPoints -= 1;
     return { status: fail ? "FAIL" : "PASS", points: spfPoints,
       title: fail ? "SPF needs fixing" : "SPF looks healthy",
-      detail: `Lookups: ${lookups}/10. ${notes.join(" ")}`, record: rec,
+      detail: `Lookups: ${lookups}/10 · Mechanisms: ${rec.split(/\s+/).length - 1}. ${notes.join(" ")}`, record: rec,
       meter: Math.min(lookups, 10) / 10, fixes };
   }
 
@@ -121,7 +123,7 @@
              "Re-check here — the key should then read 2048-bit."],
         record: rec.length > 180 ? rec.slice(0, 180) + "…" : rec };
     }
-    return { status: "FAIL", points: 0, title: "No DKIM key found",
+    return { status: "FAIL", points: 0, title: "DKIM selector needed",
       detail: auto
         ? `Tried common selectors (${tried.join(", ")}) — none resolved. Check your sending platform for its selector name, then test it directly.`
         : `No DKIM key at ${selector}._domainkey.${domain}. The selector name may be wrong — try Auto-detect.`,

@@ -26,6 +26,7 @@
   }
 
   function logCheck(domain, score, results) {
+    if (localStorage.getItem("eac-optout") === "1") return;
     if (!validDomain(domain)) return;
     const event = {
       v: 1,
