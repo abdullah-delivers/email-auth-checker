@@ -330,6 +330,91 @@
   });
   $("printBtn").addEventListener("click", () => { SFX.click(); window.print(); });
 
+
+  /* ---- Bulk check: max 10 domains, 1 token each ---- */
+  function setMode(bulk) {
+    $("modeSingle").classList.toggle("active", !bulk);
+    $("modeBulk").classList.toggle("active", bulk);
+    $("singleRow").style.display = bulk ? "none" : "flex";
+    $("bulkBox").style.display = bulk ? "block" : "none";
+    SFX.click();
+  }
+  $("modeSingle").addEventListener("click", () => setMode(false));
+  $("modeBulk").addEventListener("click", () => setMode(true));
+  $("bulkFile").addEventListener("change", async (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    $("bulkInput").value = await f.text();
+    SFX.copy();
+  });
+  function parseDomains(text) {
+    const seen = new Set(), out = [];
+    for (const tok of String(text).split(/[\s,;]+/)) {
+      const d = window.EmailAuthChecker.cleanDomain(tok.replace(/^"|"$/g, ""));
+      if (d && window.EmailAuthLog.validDomain(d) && !seen.has(d)) {
+        seen.add(d); out.push(d);
+      }
+    }
+    return out;
+  }
+  $("bulkGo").addEventListener("click", async () => {
+    const domains = parseDomains($("bulkInput").value);
+    const box = $("bulkResults");
+    if (!domains.length) { box.innerHTML = "<p class='hint'>Paste at least one valid domain first.</p>"; return; }
+    const capped = domains.slice(0, 10);
+    const over = domains.length - capped.length;
+    SFX.start();
+    $("bulkGo").disabled = true;
+    box.innerHTML = `<p class="hint">Checking ${capped.length} domain(s)…</p>`;
+    const rows = [];
+    for (const d of capped) {
+      const claim = await serverClaim();
+      if (claim && !claim.allowed) {
+        saveTokens({ day: todayKey(), left: 0 });
+        rows.push({ d, blocked: true });
+        break;
+      }
+      if (claim && !claim.owner) saveTokens({ day: todayKey(), left: claim.left });
+      if (!claim) {
+        const st = tokenState();
+        if (st.left <= 0) { rows.push({ d, blocked: true }); break; }
+        st.left -= 1; saveTokens(st);
+      }
+      try {
+        const { results } = await window.EmailAuthChecker.runAll(d, "auto");
+        const score = Math.min(100, results.reduce((n, r) =>
+          n + (r.points ?? POINTS[r.status] ?? 0), 0));
+        const issues = results.filter((r) => r.status !== "PASS")
+          .map((r) => `${r.label} ${r.status}`).join(", ") || "All pass";
+        const lists = await window.EmailAuthChecker.checkBlacklists(d);
+        const listed = lists.filter((l) => l.status === "LISTED").map((l) => l.name);
+        window.EmailAuthLog.logCheck(d, score, results);
+        rows.push({ d, score, issues, listed });
+      } catch (e) { rows.push({ d, error: true }); }
+      box.innerHTML = `<p class="hint">Checked ${rows.length} / ${capped.length}…</p>`;
+    }
+    $("bulkGo").disabled = false;
+    const done = rows.filter((r) => r.score !== undefined);
+    const avg = done.length ? Math.round(done.reduce((n, r) => n + r.score, 0) / done.length) : 0;
+    box.innerHTML =
+      (over > 0 ? `<p class="hint">⚠️ ${over} extra domain(s) skipped — bulk limit is 10 per run.</p>` : "") +
+      `<table class="bulk-table"><tr><th>Domain</th><th>Score</th><th>Issues</th><th>Blacklist</th></tr>` +
+      rows.map((r) => r.blocked
+        ? `<tr><td>${esc(r.d)}</td><td colspan="3">🎟️ Out of tokens — come back tomorrow</td></tr>`
+        : r.error
+        ? `<tr><td>${esc(r.d)}</td><td colspan="3">Check failed — try again</td></tr>`
+        : `<tr><td><a href="?d=${encodeURIComponent(r.d)}">${esc(r.d)}</a></td>` +
+          `<td><b>${r.score}/100</b></td><td>${esc(r.issues)}</td>` +
+          `<td>${r.listed.length ? "🚫 " + esc(r.listed.join(", ")) : "Clean ✅"}</td></tr>`).join("") +
+      `</table>` +
+      (done.length ? `<p class="hint">Average score: <b>${avg}/100</b> across ${done.length} domain(s). Click a domain for its full report.</p>` : "") +
+      `<div class="bulk-cta"><b>Need the full audit?</b><br>` +
+      `Muhammad Abdullah Khan can audit and fix your complete domain list — SPF, DKIM, DMARC, blacklists and warmup.` +
+      `<br><a href="${cfg.askFiverr}" target="_blank" rel="noopener">Hire on Fiverr</a>` +
+      `<a href="${cfg.askLinkedIn}" target="_blank" rel="noopener">Contact on LinkedIn</a></div>`;
+    SFX.fanfare(avg);
+  });
+
   /* Header analyzer */
   $("headerBtn").addEventListener("click", () => {
     const raw = $("headerInput").value.trim();

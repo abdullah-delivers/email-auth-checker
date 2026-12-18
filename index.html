@@ -23,12 +23,27 @@
   </header>
 
   <section class="panel">
-    <div class="row">
+    <div class="mode-switch">
+      <button id="modeSingle" class="mode active">Single domain</button>
+      <button id="modeBulk" class="mode">Bulk check (max 10)</button>
+    </div>
+    <div class="row" id="singleRow">
       <input type="text" id="domain" placeholder="Enter a domain — e.g. yourcompany.com"
              autocomplete="off" autocapitalize="off" spellcheck="false">
       <select id="selector" title="DKIM selector"></select>
       <input type="text" id="customSel" placeholder="selector name" style="display:none;flex:0 1 170px">
       <button class="go" id="go">Check Domain 🚀</button>
+    </div>
+    <div id="bulkBox" style="display:none">
+      <textarea id="bulkInput" rows="6" placeholder="Paste up to 10 domains, one per line — or upload a CSV below&#10;example.com&#10;yourcompany.com"></textarea>
+      <div class="row">
+        <label class="csv-label">📄 Upload CSV / TXT
+          <input type="file" id="bulkFile" accept=".csv,.txt" hidden>
+        </label>
+        <button class="go" id="bulkGo">Check all 🚀</button>
+      </div>
+      <p class="hint">Maximum 10 domains per run — each domain uses 1 token. Need a bigger audit? Muhammad Abdullah Khan can audit your full domain list — contact him on Fiverr or LinkedIn below.</p>
+      <div id="bulkResults"></div>
     </div>
     <p class="hint">Runs in your browser via DNS-over-HTTPS — no installs, no sign-up. Anonymous check stats (domain, score, issues) are logged to improve the tool; no personal data is collected.</p>
     <div class="chips" id="chips"></div>
