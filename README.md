@@ -1,5 +1,12 @@
 # Email Auth Checker
 
+## ▶️ Try it live — free, no install
+
+**https://abdullah-delivers.github.io/email-auth-checker/**
+
+Type any domain and get its SPF, DKIM, DMARC and MX score with
+step-by-step fixes in seconds.
+
 A small, dependency-free Python tool that checks the email authentication
 setup of any domain: **SPF, DKIM, DMARC and MX**.
 
