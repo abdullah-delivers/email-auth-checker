@@ -251,11 +251,17 @@
     }, 22);
 
     const todo = results.filter((r) => r.status === "FAIL" || r.status === "WARN");
+    const polish = results.filter((r) => r.status === "PASS" && (r.points ?? 25) < 25 &&
+      r.fixes && r.fixes[0] && !r.fixes[0].startsWith("Nothing to fix"));
     $("plan").innerHTML = todo.length
       ? `<h2>🎯 Your improvement plan for ${esc(domain)}</h2><p>Do these in order — biggest impact first:</p><ol>` +
         todo.map((r) => `<li><b>${esc(r.label)}</b> — ${esc(r.title)}. ${r.fixes && r.fixes[0] ? esc(r.fixes[0]) : ""}</li>`).join("") +
         `</ol><p class="plan-note">Full step-by-step fixes are inside each card above. After changing DNS, wait 15–60 minutes and re-check.</p>`
-      : `<h2>🎉 Nothing to improve</h2><p>${esc(domain)} passes every check. Re-check after adding any new sending tool, and rotate DKIM keys every 6–12 months.</p>`;
+      : polish.length
+      ? `<h2>✨ Almost perfect — polish to reach 100</h2><p>${esc(domain)} passes every check at ${score}/100. The last points are here:</p><ol>` +
+        polish.map((r) => `<li><b>${esc(r.label)}</b> (${r.points}/25) — ${esc(r.fixes[0])}</li>`).join("") +
+        `</ol>`
+      : `<h2>🎉 Nothing to improve</h2><p>${esc(domain)} scores a perfect 100. Re-check after adding any new sending tool, and rotate DKIM keys every 6–12 months.</p>`;
     $("plan").style.display = "block";
 
     window.EmailAuthLog.logCheck(domain, score, results);
