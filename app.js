@@ -266,6 +266,32 @@
 
     lastDomain = domain;
     window.EmailAuthLog.logCheck(domain, score, results);
+    window.EmailAuthChecker.checkBlacklists(domain).then((lists) => {
+      const listed = lists.filter((l) => l.status === "LISTED");
+      $("blacklist").innerHTML = `<h2>🚫 Blacklist check for ${esc(domain)}</h2>` +
+        (listed.length
+          ? `<p><b>Listed on ${listed.length} blacklist(s)</b> — receivers may reject or spam-folder this domain's mail.</p>`
+          : `<p>Clean on the major domain blacklists. ✅</p>`) +
+        lists.map((l) => `<div class="hrow"><b>${esc(l.name)}</b><span>` +
+          `<span class="${l.status === "CLEAN" ? "ok" : l.status === "LISTED" ? "bad" : "warn"}">` +
+          `${l.status === "CLEAN" ? "CLEAN ✅" : l.status === "LISTED" ? "LISTED ❌" : "UNKNOWN ⚠️"}</span>` +
+          `<br>${esc(l.detail)}</span></div>`).join("");
+      $("blacklist").style.display = "block";
+      if (listed.length) SFX.fail();
+    }).catch(() => {});
+    window.EmailAuthChecker.domainInfo(domain).then((info) => {
+      const age = info.registered
+        ? Math.max(0, Math.round((Date.now() - new Date(info.registered)) / 86400000)) : null;
+      const row = (k, v) => v ? `<div class="hrow"><b>${k}</b><span>${esc(v)}</span></div>` : "";
+      $("domaininfo").innerHTML = `<h2>🌐 Domain info for ${esc(domain)}</h2>` +
+        row("DNS host", info.dnsHost) +
+        row("Nameservers", info.nameservers.join(", ")) +
+        row("Registrar", info.registrar) +
+        row("Owner", info.owner || "Privacy-protected (registrar hides owner details)") +
+        row("Registered", info.registered + (age !== null ? ` (${age} days old)` : "")) +
+        row("Expires", info.expires);
+      $("domaininfo").style.display = "block";
+    }).catch(() => {});
     lastReport = `Email authentication report for ${domain}\n` +
       results.map((r) => `[${r.status}] ${r.label} — ${r.title}\n${r.detail}` +
         (r.record ? `\n${r.record}` : "") +

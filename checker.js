@@ -219,5 +219,89 @@
     return { domain, results };
   }
 
-  window.EmailAuthChecker = { runAll, cleanDomain, checkSPF, checkDKIM, checkDMARC, checkMX };
+  /* Domain blacklists (DNSBL) — queried live via DNS-over-HTTPS */
+  const BLACKLISTS = [
+    { name: "Spamhaus DBL", zone: "dbl.spamhaus.org",
+      codes: { "127.0.1.2": "spam domain", "127.0.1.4": "phishing domain",
+        "127.0.1.5": "malware domain", "127.0.1.6": "botnet C&C domain",
+        "127.0.1.102": "abused legit domain", "127.0.1.103": "abused spammed redirector",
+        "127.0.1.104": "abused phishing", "127.0.1.105": "abused malware",
+        "127.0.1.106": "abused botnet C&C" } },
+    { name: "SURBL", zone: "multi.surbl.org",
+      codes: { "127.0.0.8": "phishing", "127.0.0.16": "malware",
+        "127.0.0.64": "abuse / spam source", "127.0.0.128": "cracked / hijacked" } },
+    { name: "URIBL Black", zone: "black.uribl.com",
+      codes: { "127.0.0.2": "listed (spam URI)" } },
+  ];
+  async function checkBlacklists(domain) {
+    return Promise.all(BLACKLISTS.map(async (bl) => {
+      try {
+        // Google DoH: Spamhaus/SURBL refuse Cloudflare's public resolver
+        const r = await fetch(`https://dns.google/resolve?name=${domain}.${bl.zone}&type=A`,
+          { headers: { accept: "application/dns-json" } });
+        const data = await r.json();
+        const answers = (data.Answer || []).map((a) => String(a.data));
+        const hits = answers.filter((a) => a.startsWith("127."));
+        const blocked = hits.some((a) => a.startsWith("127.255.255.") || a === "127.0.0.1");
+        if (blocked) return { name: bl.name, status: "UNKNOWN",
+          detail: "Lookup refused (public resolver limit) — check manually on the provider site." };
+        if (!hits.length) return { name: bl.name, status: "CLEAN",
+          detail: "Not listed. ✅" };
+        const reasons = hits.map((h) => bl.codes[h] || `code ${h}`).join(", ");
+        return { name: bl.name, status: "LISTED",
+          detail: `Listed: ${reasons}. This hurts inbox placement badly — request delisting after fixing the cause.` };
+      } catch (e) {
+        return { name: bl.name, status: "UNKNOWN", detail: "Lookup failed — try again." };
+      }
+    }));
+  }
+
+  const DNS_HOSTS = [
+    [/cloudflare\.com$/, "Cloudflare"], [/ionos\./, "IONOS"],
+    [/porkbun\.com$/, "Porkbun"], [/domaincontrol\.com$/, "GoDaddy"],
+    [/registrar-servers\.com$/, "Namecheap"], [/googledomains\.com$/, "Google Domains / Squarespace"],
+    [/awsdns-/, "Amazon Route 53"], [/azure-dns\./, "Azure DNS"],
+    [/nsone\.net$/, "NS1"], [/dnsimple\.com$/, "DNSimple"],
+    [/hostinger\./, "Hostinger"], [/name\.com$/, "Name.com"],
+    [/dynect\.net$/, "Oracle Dyn"], [/ultradns\./, "UltraDNS"],
+    [/dnsmadeeasy\.com$/, "DNS Made Easy"], [/gandi\.net$/, "Gandi"],
+    [/ovh\.net$/, "OVH"], [/hetzner\./, "Hetzner"],
+    [/digitalocean\.com$/, "DigitalOcean"], [/linode\.com$/, "Linode / Akamai"],
+    [/vultr\.com$/, "Vultr"], [/squarespacedns\.com$/, "Squarespace"],
+    [/wixdns\.net$/, "Wix"], [/shopify\.com$/, "Shopify"],
+  ];
+  async function domainInfo(domain) {
+    const info = { nameservers: [], dnsHost: "Unknown / custom", registrar: "",
+      owner: "", registered: "", expires: "" };
+    try {
+      info.nameservers = (await dns(domain, "NS")).map((n) => n.replace(/\.$/, ""));
+      for (const [re, name] of DNS_HOSTS)
+        if (info.nameservers.some((n) => re.test(n))) { info.dnsHost = name; break; }
+    } catch (e) {}
+    try {
+      const tld = domain.split(".").pop();
+      const rdapUrl = (tld === "com" || tld === "net")
+        ? `https://rdap.verisign.com/${tld}/v1/domain/${domain}`
+        : `https://rdap.org/domain/${domain}`;
+      const r = await fetch(rdapUrl, { headers: { accept: "application/rdap+json" } });
+      if (r.ok) {
+        const d = await r.json();
+        for (const e of d.entities || []) {
+          const fn = ((e.vcardArray || [])[1] || [])
+            .filter((x) => x[0] === "fn").map((x) => x[3])[0] || "";
+          const org = ((e.vcardArray || [])[1] || [])
+            .filter((x) => x[0] === "org").map((x) => x[3])[0] || "";
+          if ((e.roles || []).includes("registrar")) info.registrar = fn;
+          if ((e.roles || []).includes("registrant")) info.owner = org || fn;
+        }
+        for (const ev of d.events || []) {
+          if (ev.eventAction === "registration") info.registered = ev.eventDate.slice(0, 10);
+          if (ev.eventAction === "expiration") info.expires = ev.eventDate.slice(0, 10);
+        }
+      }
+    } catch (e) {}
+    return info;
+  }
+
+  window.EmailAuthChecker = { runAll, cleanDomain, checkSPF, checkDKIM, checkDMARC, checkMX, checkBlacklists, domainInfo };
 })();
