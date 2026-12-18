@@ -15,7 +15,11 @@ window.APP_CONFIG = {
     "If this tool saved your inbox today, pass it on — knowledge grows when it is shared.",
   /* Selectors tried automatically when "Auto-detect" is chosen.
      Add new providers here anytime. */
-  commonSelectors: ["google", "selector1", "selector2", "default", "k1", "s1", "mail", "dkim"],
+  commonSelectors: ["google", "20230601", "20221208", "selector1", "selector2",
+    "default", "k1", "k2", "k3", "s1", "s2", "mail", "dkim", "dkim1", "dkim2",
+    "s1024", "s2048", "em", "fm1", "fm2", "fm3", "protonmail", "protonmail2",
+    "protonmail3", "zmail", "zoho", "mandrill", "mte1", "mte2", "hs1", "hs2",
+    "key1", "smtp", "sig1", "everlytickey1", "everlytickey2"],
   /* Token system: free checks per user per day. Edit numbers/text here. */
   dailyTokens: 10,
   tokenPopupTitle: "You've used your 10 free tokens 🎟️",

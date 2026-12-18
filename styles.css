@@ -118,3 +118,15 @@ footer a:hover{text-decoration:underline}
   padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;
   backdrop-filter:blur(6px);transition:transform .15s}
 .sound-btn:hover{transform:scale(1.12)}
+
+.header-panel{margin-top:26px;text-align:left}
+.header-panel h2{margin:0 0 6px}
+.header-panel textarea{width:100%;box-sizing:border-box;border-radius:14px;border:2px solid #e5e7eb;
+  padding:14px;font-family:ui-monospace,monospace;font-size:13px;resize:vertical;margin:10px 0}
+.hrow{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;
+  background:rgba(255,255,255,.75);margin-top:10px}
+.hrow b{min-width:86px}
+.hrow .ok{color:#16a34a;font-weight:900}.hrow .bad{color:#dc2626;font-weight:900}
+.hrow .warn{color:#d97706;font-weight:900}
+@media print{.bg,.panel,.actions,footer,.sound-btn,.tokens,.chips{display:none!important}
+  body{background:#fff}.card{break-inside:avoid}}

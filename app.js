@@ -264,6 +264,7 @@
       : `<h2>🎉 Nothing to improve</h2><p>${esc(domain)} scores a perfect 100. Re-check after adding any new sending tool, and rotate DKIM keys every 6–12 months.</p>`;
     $("plan").style.display = "block";
 
+    lastDomain = domain;
     window.EmailAuthLog.logCheck(domain, score, results);
     lastReport = `Email authentication report for ${domain}\n` +
       results.map((r) => `[${r.status}] ${r.label} — ${r.title}\n${r.detail}` +
@@ -293,6 +294,38 @@
     window.open(cfg.askLinkedIn, "_blank", "noopener");
     setTimeout(() => (e.target.textContent = "💬 Ask Muhammad to fix this"), 3500);
   });
+  let lastDomain = "";
+  $("shareReportBtn").addEventListener("click", async (e) => {
+    const link = location.origin + location.pathname + "?d=" + encodeURIComponent(lastDomain);
+    try { await navigator.clipboard.writeText(link); } catch (err) {}
+    SFX.copy();
+    e.target.textContent = "Report link copied 🔗";
+    setTimeout(() => (e.target.textContent = "🔗 Share report link"), 2000);
+  });
+  $("printBtn").addEventListener("click", () => { SFX.click(); window.print(); });
+
+  /* Header analyzer */
+  $("headerBtn").addEventListener("click", () => {
+    const raw = $("headerInput").value.trim();
+    if (!raw) { $("headerInput").focus(); return; }
+    SFX.start();
+    const { rows, score } = window.EmailHeaderAnalyzer.analyze(raw);
+    $("headerResults").innerHTML =
+      `<div class="hrow"><b>Verdict</b><span class="${score === 3 ? "ok" : score ? "warn" : "bad"}">` +
+      `${score}/3 authentication checks passed</span></div>` +
+      rows.map((r) => `<div class="hrow"><b>${esc(r.name)}</b><span>` +
+        `<span class="${r.cls}">${esc(r.label)}</span><br>${esc(r.detail)}</span></div>`).join("");
+    (score === 3 ? SFX.fanfare : SFX.warn)(score * 33);
+  });
+
+  /* Shared report link: ?d=domain auto-runs the check */
+  const sharedDomain = new URLSearchParams(location.search).get("d");
+  if (sharedDomain && window.EmailAuthLog.validDomain(
+      window.EmailAuthChecker.cleanDomain(sharedDomain))) {
+    $("domain").value = sharedDomain;
+    setTimeout(run, 400);
+  }
+
   $("againBtn").addEventListener("click", () => {
     $("domain").value = ""; $("domain").focus();
     window.scrollTo({ top: 0, behavior: "smooth" });

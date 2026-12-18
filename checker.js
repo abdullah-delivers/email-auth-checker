@@ -93,8 +93,11 @@
   async function checkDKIM(domain, selector) {
     const auto = !selector || selector === "auto";
     const tried = auto ? (cfg().commonSelectors || ["google"]) : [selector];
-    for (const sel of tried) {
-      const { records } = await dkimAt(domain, sel);
+    const found = await Promise.all(tried.map(async (sel) => {
+      try { const { records } = await dkimAt(domain, sel); return { sel, records }; }
+      catch (e) { return { sel, records: [] }; }
+    }));
+    for (const { sel, records } of found) {
       if (!records.length) continue;
       const rec = records[0];
       const key = rec.includes("p=") ? rec.split("p=")[1].trim() : "";

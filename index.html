@@ -57,9 +57,19 @@
 
   <div class="actions" id="actions">
     <button id="copyBtn">📋 Copy report</button>
+    <button id="shareReportBtn">🔗 Share report link</button>
+    <button id="printBtn">🖨️ Save PDF</button>
     <button id="againBtn">🔄 Check another domain</button>
     <button id="askBtn" class="ask">💬 Ask Muhammad to fix this</button>
   </div>
+
+  <section class="panel header-panel">
+    <h2>🧾 Email Header Analyzer</h2>
+    <p class="hint">Paste a real email's full headers (Gmail: ⋮ → Show original) and see the actual SPF, DKIM and DMARC verdicts — including alignment, the part most tools skip. Headers never leave your browser.</p>
+    <textarea id="headerInput" rows="7" placeholder="Paste email headers here…"></textarea>
+    <button class="go" id="headerBtn">Analyze headers 🔍</button>
+    <div id="headerResults"></div>
+  </section>
 
   <footer>
     <p class="msg" id="footerMsg"></p>
@@ -87,6 +97,7 @@
 <script src="config.js"></script>
 <script src="checker.js"></script>
 <script src="analytics.js"></script>
+<script src="header.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
