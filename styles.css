@@ -202,3 +202,7 @@ body.light .site-footer{background:rgba(255,255,255,.75);color:#070b24}
 .footer-col a:hover{opacity:1;color:#19e3ff}
 .footer-bottom{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
   border-top:1px solid rgba(255,255,255,.18);margin-top:26px;padding-top:16px;font-size:12.5px;opacity:.85}
+
+.footer-about{font-size:14px;letter-spacing:.06em;text-transform:uppercase;margin:16px 0 6px;
+  background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.footer-brand .footer-about:first-of-type{margin-top:14px}
