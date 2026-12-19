@@ -23,6 +23,14 @@
     border-radius:9px;padding:8px 4px}
   .links a:hover{border-color:#19e3ff;color:#19e3ff}
   .foot{font-size:10.5px;opacity:.75;margin-top:13px;text-align:center}
+  #result{margin-top:12px;font-size:12.5px}
+  .score{font-size:30px;font-weight:900;text-align:center}
+  .score small{font-size:13px;opacity:.8}
+  .row2{display:flex;justify-content:space-between;padding:7px 10px;margin-top:6px;
+    background:rgba(244,247,255,.1);border-radius:9px}
+  .pass{color:#b6ff3c;font-weight:900}.warn{color:#fbbf24;font-weight:900}
+  .fail{color:#f87171;font-weight:900}
+  .full{display:block;text-align:center;margin-top:10px;font-weight:800;color:#19e3ff}
 </style>
 </head>
 <body>
@@ -33,6 +41,7 @@
   <p class="sub">SPF · DKIM · DMARC · MX · Blacklists — checked in seconds, explained in plain words.</p>
   <input id="domain" type="text" placeholder="yourcompany.com" autocomplete="off">
   <button id="go">Check domain 🚀</button>
+  <div id="result"></div>
   <div class="links">
     <a href="https://abdullah-delivers.github.io/email-auth-checker/" target="_blank">Bulk check</a>
     <a href="https://abdullah-delivers.github.io/email-auth-checker/" target="_blank">Header analyzer</a>
