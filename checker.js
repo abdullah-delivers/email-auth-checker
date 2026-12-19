@@ -192,7 +192,7 @@
           "Pure send-only domain? Leave it — but make sure reply-to addresses point to a domain that can receive.",
         ] };
     const nullMx = records.every((r) => /^0\s+\.?$/.test(r.trim()));
-    return { status: nullMx ? "WARN" : "PASS", points: nullMx ? 10 : records.length >= 2 ? 25 : 22,
+    return { status: nullMx ? "WARN" : "PASS", points: nullMx ? 10 : 25,
       title: nullMx ? "Null MX — domain accepts no mail" : "Domain can receive mail",
       detail: `${records.length} mail server(s) found.`,
       fixes: ["Nothing to fix. If you change mailbox providers, update MX first and old records must be removed."],

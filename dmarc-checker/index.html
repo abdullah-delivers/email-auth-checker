@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free DMARC Checker – Check Your DMARC Policy | Email Auth Checker</title>
+<meta name="description" content="Free DMARC checker: see your DMARC policy level, reporting setup and alignment path, with plain-English steps from p=none to p=reject enforcement safely.">
+<link rel="canonical" href="https://abdullah-delivers.github.io/email-auth-checker/dmarc-checker/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free DMARC Checker – Check Your DMARC Policy | Email Auth Checker">
+<meta property="og:description" content="Free DMARC checker: see your DMARC policy level, reporting setup and alignment path, with plain-English steps from p=none to p=reject enforcement safely.">
+<meta property="og:url" content="https://abdullah-delivers.github.io/email-auth-checker/dmarc-checker/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is DMARC?", "acceptedAnswer": {"@type": "Answer", "text": "DMARC tells receivers what to do when SPF or DKIM checks fail alignment for your domain, and sends you reports about who is sending mail using your name."}}, {"@type": "Question", "name": "Why is p=none not enough?", "acceptedAnswer": {"@type": "Answer", "text": "p=none only monitors; receivers still deliver failing mail. It is the right starting point while you read reports, but protection begins at p=quarantine and is complete at p=reject."}}, {"@type": "Question", "name": "How do I move to p=reject safely?", "acceptedAnswer": {"@type": "Answer", "text": "Confirm every legitimate sender passes aligned SPF or DKIM in your reports, fix the gaps, then step up through p=quarantine before p=reject so real mail is never blocked."}}]}</script>
+<link rel="icon" type="image/svg+xml" href="../logo-mark.svg?v=3">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://cloudflare-dns.com https:; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="wrap">
+  <header>
+    <a href="../"><img class="logo-img" src="../logo-lockup.svg?v=3" alt="Email Auth Checker logo"></a>
+    <h1>Free DMARC Checker</h1>
+    <p class="tagline">See whether your DMARC policy actually protects your domain — or is still only monitoring at p=none while spoofed mail gets through.</p>
+  </header>
+  <section class="panel">
+    <form class="row" action="../" method="get">
+      <label class="sr-only" for="domain">Domain to check</label>
+      <input type="text" id="domain" name="d" required placeholder="Enter a domain — e.g. yourcompany.com" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button class="go" type="submit">Check DMARC 🚀</button>
+    </form>
+    <p class="hint">Runs the full free checker (SPF, DKIM, DMARC, MX and blacklists) in your browser — 10 free checks a day, no sign-up.</p>
+  </section>
+  <section class="panel seo">
+    <h2>What this DMARC check shows you</h2>
+    <ul style="padding-left:20px;line-height:1.65;color:#374151"><li>Your current policy: p=none, p=quarantine or p=reject</li><li>Whether aggregate reports (rua) are set up</li><li>How your policy affects spoofed mail today</li><li>A safe step-by-step path to full enforcement</li></ul>
+    <h2>DMARC questions, answered</h2>
+    <h3>What is DMARC?</h3><p>DMARC tells receivers what to do when SPF or DKIM checks fail alignment for your domain, and sends you reports about who is sending mail using your name.</p><h3>Why is p=none not enough?</h3><p>p=none only monitors; receivers still deliver failing mail. It is the right starting point while you read reports, but protection begins at p=quarantine and is complete at p=reject.</p><h3>How do I move to p=reject safely?</h3><p>Confirm every legitimate sender passes aligned SPF or DKIM in your reports, fix the gaps, then step up through p=quarantine before p=reject so real mail is never blocked.</p>
+    <p>Also try: <a href="../spf-checker/">SPF Checker</a> · <a href="../dkim-checker/">DKIM Checker</a> · <a href="../">Full Email Auth Check</a></p>
+  </section>
+  <footer><p class="by">Built with ❤️ by <b>Muhammad Abdullah Khan</b></p></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free SPF Checker – Check Your SPF Record | Email Auth Checker</title>
+<meta name="description" content="Free SPF checker: test any domain's SPF record, DNS lookup count and ~all vs -all, with plain-English steps to fix lookup-limit and spoofing problems.">
+<link rel="canonical" href="https://abdullah-delivers.github.io/email-auth-checker/spf-checker/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free SPF Checker – Check Your SPF Record | Email Auth Checker">
+<meta property="og:description" content="Free SPF checker: test any domain's SPF record, DNS lookup count and ~all vs -all, with plain-English steps to fix lookup-limit and spoofing problems.">
+<meta property="og:url" content="https://abdullah-delivers.github.io/email-auth-checker/spf-checker/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is an SPF record?", "acceptedAnswer": {"@type": "Answer", "text": "SPF is a DNS TXT record listing which servers may send email for your domain. Receivers compare the sending server against that list; mail from an unlisted server can fail authentication and land in spam."}}, {"@type": "Question", "name": "Why does the 10-lookup limit matter?", "acceptedAnswer": {"@type": "Answer", "text": "Receivers stop evaluating SPF after 10 DNS lookups. Records with too many include mechanisms return a permanent error, so legitimate mail may fail even though the record looks correct."}}, {"@type": "Question", "name": "Should I use ~all or -all?", "acceptedAnswer": {"@type": "Answer", "text": "Use ~all while testing and confirming every sender is listed. Move to -all once you are confident, so unlisted senders are clearly rejected as unauthorised."}}]}</script>
+<link rel="icon" type="image/svg+xml" href="../logo-mark.svg?v=3">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://cloudflare-dns.com https:; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="wrap">
+  <header>
+    <a href="../"><img class="logo-img" src="../logo-lockup.svg?v=3" alt="Email Auth Checker logo"></a>
+    <h1>Free SPF Checker</h1>
+    <p class="tagline">Check whether your domain's SPF record lists the right sending servers — and whether it stays under the 10 DNS lookup limit that silently breaks authentication.</p>
+  </header>
+  <section class="panel">
+    <form class="row" action="../" method="get">
+      <label class="sr-only" for="domain">Domain to check</label>
+      <input type="text" id="domain" name="d" required placeholder="Enter a domain — e.g. yourcompany.com" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button class="go" type="submit">Check SPF 🚀</button>
+    </form>
+    <p class="hint">Runs the full free checker (SPF, DKIM, DMARC, MX and blacklists) in your browser — 10 free checks a day, no sign-up.</p>
+  </section>
+  <section class="panel seo">
+    <h2>What this SPF check shows you</h2>
+    <ul style="padding-left:20px;line-height:1.65;color:#374151"><li>The exact SPF record found in DNS</li><li>DNS lookup count against the 10-lookup limit</li><li>Whether you use ~all (soft-fail) or -all (hard-fail)</li><li>Step-by-step fixes for missing, multiple or over-limit records</li></ul>
+    <h2>SPF questions, answered</h2>
+    <h3>What is an SPF record?</h3><p>SPF is a DNS TXT record listing which servers may send email for your domain. Receivers compare the sending server against that list; mail from an unlisted server can fail authentication and land in spam.</p><h3>Why does the 10-lookup limit matter?</h3><p>Receivers stop evaluating SPF after 10 DNS lookups. Records with too many include mechanisms return a permanent error, so legitimate mail may fail even though the record looks correct.</p><h3>Should I use ~all or -all?</h3><p>Use ~all while testing and confirming every sender is listed. Move to -all once you are confident, so unlisted senders are clearly rejected as unauthorised.</p>
+    <p>Also try: <a href="../dkim-checker/">DKIM Checker</a> · <a href="../dmarc-checker/">DMARC Checker</a> · <a href="../">Full Email Auth Check</a></p>
+  </section>
+  <footer><p class="by">Built with ❤️ by <b>Muhammad Abdullah Khan</b></p></footer>
+</div>
+</body>
+</html>

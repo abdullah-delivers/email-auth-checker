@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free DKIM Checker – Find & Verify DKIM Keys | Email Auth Checker</title>
+<meta name="description" content="Free DKIM checker: detect DKIM keys across 36 common selectors, check key strength, and get plain-English steps to fix missing or weak signatures fast.">
+<link rel="canonical" href="https://abdullah-delivers.github.io/email-auth-checker/dkim-checker/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free DKIM Checker – Find & Verify DKIM Keys | Email Auth Checker">
+<meta property="og:description" content="Free DKIM checker: detect DKIM keys across 36 common selectors, check key strength, and get plain-English steps to fix missing or weak signatures fast.">
+<meta property="og:url" content="https://abdullah-delivers.github.io/email-auth-checker/dkim-checker/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is DKIM?", "acceptedAnswer": {"@type": "Answer", "text": "DKIM adds a cryptographic signature to outgoing email. Receivers fetch the public key from DNS and verify the message really came from your domain and was not altered in transit."}}, {"@type": "Question", "name": "Why does DKIM need a selector?", "acceptedAnswer": {"@type": "Answer", "text": "Each sending platform publishes its key under its own selector name, so there is no single place to look. This tool tries 36 common selectors; for a custom selector, run the full checker and enter it there."}}, {"@type": "Question", "name": "Is a 1024-bit DKIM key enough?", "acceptedAnswer": {"@type": "Answer", "text": "It works, but 2048-bit is the current recommended strength. If your platform offers 2048-bit keys, rotate to them for stronger protection against forgery."}}]}</script>
+<link rel="icon" type="image/svg+xml" href="../logo-mark.svg?v=3">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://cloudflare-dns.com https:; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="wrap">
+  <header>
+    <a href="../"><img class="logo-img" src="../logo-lockup.svg?v=3" alt="Email Auth Checker logo"></a>
+    <h1>Free DKIM Checker</h1>
+    <p class="tagline">Find out whether your domain publishes a valid DKIM key — this checker tries 36 common selectors automatically and reports key strength, never a false “missing”.</p>
+  </header>
+  <section class="panel">
+    <form class="row" action="../" method="get">
+      <label class="sr-only" for="domain">Domain to check</label>
+      <input type="text" id="domain" name="d" required placeholder="Enter a domain — e.g. yourcompany.com" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button class="go" type="submit">Check DKIM 🚀</button>
+    </form>
+    <p class="hint">Runs the full free checker (SPF, DKIM, DMARC, MX and blacklists) in your browser — 10 free checks a day, no sign-up.</p>
+  </section>
+  <section class="panel seo">
+    <h2>What this DKIM check shows you</h2>
+    <ul style="padding-left:20px;line-height:1.65;color:#374151"><li>DKIM keys detected across 36 common selectors</li><li>Key strength (1024-bit vs 2048-bit or stronger)</li><li>Empty or revoked keys flagged honestly</li><li>Setup guidance for Google, Microsoft, Instantly and Smartlead</li></ul>
+    <h2>DKIM questions, answered</h2>
+    <h3>What is DKIM?</h3><p>DKIM adds a cryptographic signature to outgoing email. Receivers fetch the public key from DNS and verify the message really came from your domain and was not altered in transit.</p><h3>Why does DKIM need a selector?</h3><p>Each sending platform publishes its key under its own selector name, so there is no single place to look. This tool tries 36 common selectors; for a custom selector, run the full checker and enter it there.</p><h3>Is a 1024-bit DKIM key enough?</h3><p>It works, but 2048-bit is the current recommended strength. If your platform offers 2048-bit keys, rotate to them for stronger protection against forgery.</p>
+    <p>Also try: <a href="../spf-checker/">SPF Checker</a> · <a href="../dmarc-checker/">DMARC Checker</a> · <a href="../">Full Email Auth Check</a></p>
+  </section>
+  <footer><p class="by">Built with ❤️ by <b>Muhammad Abdullah Khan</b></p></footer>
+</div>
+</body>
+</html>
