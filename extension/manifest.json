@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "Email Auth Checker",
+  "version": "1.0.0",
+  "description": "Check SPF, DKIM, DMARC, MX and blacklists for any domain in one click. By Muhammad Abdullah Khan.",
+  "action": { "default_popup": "popup.html", "default_title": "Email Auth Checker" },
+  "permissions": ["activeTab"]
+}
