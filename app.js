@@ -8,7 +8,7 @@
   document.title = cfg.appName;
   $("appName").textContent = cfg.appName;
   $("tagline").textContent = cfg.tagline;
-  $("footerMsg").textContent = cfg.footerMessage;
+  const fm=$("footerMsg"); if(fm) fm.textContent = cfg.footerMessage;
   $("author").textContent = cfg.author;
   $("authorRole").textContent = cfg.authorRole;
   $("authorLink").href = cfg.authorLink;
