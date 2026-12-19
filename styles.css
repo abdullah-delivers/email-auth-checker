@@ -155,3 +155,33 @@ footer a:hover{text-decoration:underline}
 .seo p{color:#374151;line-height:1.65}
 :focus-visible{outline:3px solid #b6ff3c;outline-offset:2px}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* Appearance: designs + light mode + brightness */
+body{filter:brightness(var(--bright,1))}
+.appearance{position:fixed;top:14px;right:14px;z-index:60;display:flex;gap:8px}
+.theme-toggle{width:44px;height:44px;border-radius:999px;border:2px solid rgba(255,255,255,.5);
+  background:rgba(7,11,36,.55);color:#fff;font-size:19px;cursor:pointer;backdrop-filter:blur(6px)}
+.theme-toggle:hover{transform:scale(1.1)}
+.settings-panel{position:absolute;top:54px;right:0;width:250px;background:#fff;color:#070b24;
+  border-radius:16px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.4);text-align:left}
+.settings-panel h3{margin:0 0 10px}
+.settings-panel p{font-weight:800;font-size:13px;margin:12px 0 7px}
+.designs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.design{border:0;border-radius:10px;padding:10px;font-weight:800;color:#fff;cursor:pointer}
+.design.navy{background:linear-gradient(135deg,#070b24,#2f4bd6)}
+.design.emerald{background:linear-gradient(135deg,#052e2b,#14b8a6)}
+.design.violet{background:linear-gradient(135deg,#312e81,#ec4899)}
+.design.ocean{background:linear-gradient(135deg,#082f49,#06b6d4)}
+.design.active{outline:3px solid #facc15}
+#brightness{width:100%;accent-color:#2f4bd6}
+body[data-design="emerald"] .bg{background:linear-gradient(135deg,#052e2b,#065f46 55%,#0f766e)}
+body[data-design="emerald"]{--grad:linear-gradient(120deg,#facc15,#34d399,#14b8a6,#059669)}
+body[data-design="violet"] .bg{background:linear-gradient(135deg,#1e1b4b,#6d28d9 55%,#be185d)}
+body[data-design="violet"]{--grad:linear-gradient(120deg,#f59e0b,#ec4899,#8b5cf6,#f59e0b)}
+body[data-design="ocean"] .bg{background:linear-gradient(135deg,#082f49,#0369a1 55%,#06b6d4)}
+body[data-design="ocean"]{--grad:linear-gradient(120deg,#22d3ee,#38bdf8,#34d399,#22d3ee)}
+body.light .bg{background:linear-gradient(135deg,#f8fafc,#dbeafe 55%,#e0e7ff)}
+body.light header,body.light footer,body.light .scorebar{color:#070b24}
+body.light .tagline,body.light footer .msg{opacity:.85}
+body.light .blob{opacity:.35}
+body.light .theme-toggle{background:rgba(255,255,255,.8);color:#070b24;border-color:#cbd5e1}

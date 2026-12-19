@@ -346,6 +346,42 @@
   $("printBtn").addEventListener("click", () => { SFX.click(); window.print(); });
 
 
+
+  /* ---- Appearance: design, light/dark, brightness ---- */
+  const savedDesign = localStorage.getItem("eac-design") || "navy";
+  const savedLight = localStorage.getItem("eac-light") === "1";
+  const savedBright = localStorage.getItem("eac-bright") || "100";
+  function applyAppearance() {
+    document.body.dataset.design = localStorage.getItem("eac-design") || "navy";
+    document.body.classList.toggle("light", localStorage.getItem("eac-light") === "1");
+    const b = localStorage.getItem("eac-bright") || "100";
+    document.body.style.setProperty("--bright", b / 100);
+    $("themeToggle").textContent = document.body.classList.contains("light") ? "☀️" : "🌙";
+    $("brightness").value = b;
+    $("brightnessVal").textContent = b + "%";
+    document.querySelectorAll(".design").forEach((d) =>
+      d.classList.toggle("active", d.dataset.design === document.body.dataset.design));
+  }
+  $("themeToggle").addEventListener("click", () => {
+    localStorage.setItem("eac-light", document.body.classList.contains("light") ? "0" : "1");
+    applyAppearance(); SFX.click();
+  });
+  $("settingsBtn").addEventListener("click", () => {
+    const p = $("settingsPanel");
+    p.style.display = p.style.display === "none" ? "block" : "none";
+    SFX.click();
+  });
+  document.querySelectorAll(".design").forEach((d) =>
+    d.addEventListener("click", () => {
+      localStorage.setItem("eac-design", d.dataset.design);
+      applyAppearance(); SFX.copy();
+    }));
+  $("brightness").addEventListener("input", (e) => {
+    localStorage.setItem("eac-bright", e.target.value);
+    applyAppearance();
+  });
+  applyAppearance();
+
   /* ---- Bulk check: max 10 domains, 1 token each ---- */
   function setMode(bulk) {
     $("modeSingle").classList.toggle("active", !bulk);

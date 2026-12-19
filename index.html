@@ -30,6 +30,23 @@
 </div>
 
 <div class="wrap">
+  <div class="appearance">
+    <button id="themeToggle" class="theme-toggle" aria-label="Toggle light or dark mode">🌙</button>
+    <button id="settingsBtn" class="theme-toggle" aria-label="Appearance settings">⚙️</button>
+    <div id="settingsPanel" class="settings-panel" style="display:none">
+      <h3>🎨 Appearance</h3>
+      <p>Design</p>
+      <div class="designs">
+        <button data-design="navy" class="design navy">Navy</button>
+        <button data-design="emerald" class="design emerald">Emerald</button>
+        <button data-design="violet" class="design violet">Violet</button>
+        <button data-design="ocean" class="design ocean">Ocean</button>
+      </div>
+      <p>Brightness</p>
+      <input type="range" id="brightness" min="70" max="130" value="100">
+      <p class="hint" id="brightnessVal">100%</p>
+    </div>
+  </div>
   <header>
     <img class="logo-img" src="logo-lockup.svg?v=3" alt="Email Auth Checker logo">
     <h1 id="appName" class="sr-only">Email Auth Checker</h1>
