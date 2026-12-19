@@ -182,7 +182,7 @@ body[data-design="violet"] .bg{background:linear-gradient(135deg,#1e1b4b,#6d28d9
 body[data-design="violet"]{--grad:linear-gradient(120deg,#f59e0b,#ec4899,#8b5cf6,#f59e0b)}
 body[data-design="ocean"] .bg{background:linear-gradient(135deg,#082f49,#0369a1 55%,#06b6d4)}
 body[data-design="ocean"]{--grad:linear-gradient(120deg,#22d3ee,#38bdf8,#34d399,#22d3ee)}
-body.light .bg{background:linear-gradient(135deg,#f8fafc,#dbeafe 55%,#e0e7ff)}
+body.light .bg{background:linear-gradient(135deg,#e8eef4,#d7e3ee 55%,#e2e8f2)}
 body.light header,body.light footer,body.light .scorebar{color:#070b24}
 body.light .tagline,body.light footer .msg{opacity:.85}
 body.light .blob{opacity:.35}
@@ -190,7 +190,7 @@ body.light .theme-toggle{background:rgba(255,255,255,.8);color:#070b24;border-co
 
 .site-footer{text-align:left;margin-top:54px;padding:34px 26px 18px;border-radius:22px;
   background:rgba(7,11,36,.55);border:1px solid rgba(25,227,255,.25);backdrop-filter:blur(8px)}
-body.light .site-footer{background:rgba(255,255,255,.75);color:#070b24}
+body.light .site-footer{background:rgba(232,238,244,.92);color:#1e2a3a;border-top:1px solid #bfd2dd}
 .footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:26px}
 @media(max-width:760px){.footer-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:480px){.footer-grid{grid-template-columns:1fr}}
@@ -206,3 +206,9 @@ body.light .site-footer{background:rgba(255,255,255,.75);color:#070b24}
 .footer-about{font-size:14px;letter-spacing:.06em;text-transform:uppercase;margin:16px 0 6px;
   background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .footer-brand .footer-about:first-of-type{margin-top:14px}
+
+/* Softer light mode: no harsh white, outlined cards */
+body.light{color:#1e2a3a}
+body.light .panel,body.light .card,body.light .settings-panel{background:rgba(240,245,249,.96);border:1px solid #bfd2dd;color:#1e2a3a;box-shadow:0 8px 24px rgba(7,11,36,.08)}
+body.light input,body.light textarea,body.light select{background:#eef3f8;color:#1e2a3a;border:1px solid #a9c0d2}
+body.light .footer-col a{color:#2f4bd6}
