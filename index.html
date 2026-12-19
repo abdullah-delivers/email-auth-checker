@@ -105,6 +105,19 @@
     <div id="headerResults"></div>
   </section>
 
+  <section class="panel header-panel">
+    <h2>📊 DMARC Report Reader</h2>
+    <p class="hint">Got a DMARC aggregate report (the XML file from your rua= address)? Paste it or upload the .xml / .xml.gz file. It is read only in your browser — never uploaded.</p>
+    <textarea id="dmarcXml" rows="5" placeholder="Paste DMARC XML report here…"></textarea>
+    <div class="row">
+      <label class="csv-label">📄 Upload XML / GZ
+        <input type="file" id="dmarcFile" accept=".xml,.gz" hidden>
+      </label>
+      <button class="go" id="dmarcGo">Read report</button>
+    </div>
+    <div id="dmarcOut"></div>
+  </section>
+
   <section class="panel seo">
     <h2>What are SPF, DKIM and DMARC?</h2>
     <p><b>SPF</b> lists which servers may send email for your domain. <b>DKIM</b> adds a cryptographic signature receivers can verify. <b>DMARC</b> tells receivers what to do when those checks fail — and sends you reports. Together they stop spoofing and keep real mail out of spam.</p>

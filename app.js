@@ -286,6 +286,14 @@
       $("blacklist").style.display = "block";
       if (listed.length) SFX.fail();
     }).catch(() => {});
+    window.EmailAuthChecker.advancedChecks(domain).then((adv) => {
+      const el = document.createElement("section");
+      el.className = "plan";
+      el.innerHTML = "<h2>🔐 Advanced records</h2>" + adv.map((a) =>
+        `<p><b>${a.found ? "✅" : "⚪"} ${esc(a.name)}</b> — ${esc(a.note)}</p>` +
+        (a.record ? `<div class="record">${esc(a.record)}</div>` : "")).join("");
+      $("grid").after(el);
+    }).catch(() => {});
     window.EmailAuthChecker.domainInfo(domain).then((info) => {
       const age = info.registered
         ? Math.max(0, Math.round((Date.now() - new Date(info.registered)) / 86400000)) : null;
@@ -420,6 +428,52 @@
       `<br><a href="${cfg.askFiverr}" target="_blank" rel="noopener">Hire on Fiverr</a>` +
       `<a href="${cfg.askLinkedIn}" target="_blank" rel="noopener">Contact on LinkedIn</a></div>`;
     SFX.fanfare(avg);
+  });
+
+
+  /* ---- DMARC XML report reader (local only) ---- */
+  async function readDmarcText() {
+    const f = $("dmarcFile").files[0];
+    if (f) {
+      if (f.name.endsWith(".gz") && window.DecompressionStream) {
+        const stream = f.stream().pipeThrough(new DecompressionStream("gzip"));
+        return await new Response(stream).text();
+      }
+      return await f.text();
+    }
+    return $("dmarcXml").value;
+  }
+  $("dmarcGo").addEventListener("click", async () => {
+    const out = $("dmarcOut");
+    try {
+      const text = await readDmarcText();
+      const doc = new DOMParser().parseFromString(text, "text/xml");
+      if (doc.querySelector("parsererror")) throw new Error("bad xml");
+      const get = (el, tag) => el.querySelector(tag)?.textContent?.trim() || "";
+      const org = get(doc, "org_name"), dom = get(doc, "policy_published > domain");
+      const pol = get(doc, "policy_published > p");
+      const rows = [...doc.querySelectorAll("record")].map((r) => ({
+        ip: get(r, "source_ip"), count: Number(get(r, "count")) || 0,
+        disp: get(r, "disposition"), dkim: get(r, "policy_evaluated > dkim"),
+        spf: get(r, "policy_evaluated > spf"), from: get(r, "header_from"),
+      })).sort((a, b) => b.count - a.count);
+      if (!rows.length) throw new Error("no records");
+      const total = rows.reduce((n, r) => n + r.count, 0);
+      const pass = rows.filter((r) => r.dkim === "pass" || r.spf === "pass")
+        .reduce((n, r) => n + r.count, 0);
+      out.innerHTML =
+        `<p class="hint">Report from <b>${esc(org)}</b> for <b>${esc(dom)}</b> (policy p=${esc(pol)}): ` +
+        `<b>${total}</b> messages, <b>${total ? Math.round(pass / total * 100) : 0}%</b> passed DMARC alignment.</p>` +
+        `<table class="bulk-table"><tr><th>Source IP</th><th>Messages</th><th>DKIM</th><th>SPF</th><th>Disposition</th></tr>` +
+        rows.map((r) => `<tr><td>${esc(r.ip)}</td><td>${r.count}</td>` +
+          `<td>${r.dkim === "pass" ? "✅ pass" : "❌ " + esc(r.dkim)}</td>` +
+          `<td>${r.spf === "pass" ? "✅ pass" : "❌ " + esc(r.spf)}</td>` +
+          `<td>${esc(r.disp)}</td></tr>`).join("") + "</table>" +
+        `<p class="hint">Failing sources you don't recognise may be spoofing your domain. Failing sources you DO recognise need SPF/DKIM alignment fixed before moving to p=reject.</p>`;
+      SFX.fanfare(total ? Math.round(pass / total * 100) : 50);
+    } catch (e) {
+      out.innerHTML = "<p class='hint'>Couldn't read that — paste a valid DMARC aggregate XML report (or upload the .xml / .xml.gz file from your rua inbox).</p>";
+    }
   });
 
   /* Header analyzer */

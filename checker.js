@@ -307,3 +307,32 @@
 
   window.EmailAuthChecker = { runAll, cleanDomain, checkSPF, checkDKIM, checkDMARC, checkMX, checkBlacklists, domainInfo };
 })();
+
+/* Advanced records: BIMI, MTA-STS, TLS-RPT (not part of /100 score) */
+window.EmailAuthChecker.advancedChecks = async function (domain) {
+  const txt = async (name) => {
+    try {
+      const r = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(name)}&type=TXT`,
+        { headers: { accept: "application/dns-json" } });
+      const d = await r.json();
+      return (d.Answer || []).map((a) => String(a.data).replace(/"/g, ""));
+    } catch (e) { return []; }
+  };
+  const [bimi, mta, tls] = await Promise.all([
+    txt(`default._bimi.${domain}`), txt(`_mta-sts.${domain}`), txt(`_smtp._tls.${domain}`),
+  ]);
+  const b = bimi.find((r) => r.toLowerCase().startsWith("v=bimi1"));
+  const m = mta.find((r) => r.toLowerCase().startsWith("v=stsv1"));
+  const t = tls.find((r) => r.toLowerCase().startsWith("v=tlsrptv1"));
+  return [
+    { name: "BIMI", found: !!b, record: b || "",
+      note: b ? "Logo record found — brand logo can show in supporting inboxes (needs DMARC quarantine/reject + VMC for Gmail)."
+              : "No BIMI record. Add default._bimi TXT once DMARC is at quarantine/reject to show your logo in inboxes." },
+    { name: "MTA-STS", found: !!m, record: m || "",
+      note: m ? "MTA-STS record found — sending servers are told to use TLS for your domain."
+              : "No MTA-STS record. Add _mta-sts TXT + policy file to force encrypted delivery." },
+    { name: "TLS-RPT", found: !!t, record: t || "",
+      note: t ? "TLS reporting is on — you receive reports when encrypted delivery fails."
+              : "No TLS-RPT record. Add _smtp._tls TXT to get TLS failure reports." },
+  ];
+};
