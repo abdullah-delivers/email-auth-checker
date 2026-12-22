@@ -440,7 +440,7 @@
         const lists = await window.EmailAuthChecker.checkBlacklists(d);
         const listed = lists.filter((l) => l.status === "LISTED").map((l) => l.name);
         window.EmailAuthLog.logCheck(d, score, results);
-        rows.push({ d, score, issues, listed });
+        rows.push({ d, score, issues, listed, results });
       } catch (e) { rows.push({ d, error: true }); }
       box.innerHTML = `<p class="hint">Checked ${rows.length} / ${capped.length}…</p>`;
     }
@@ -449,20 +449,36 @@
     const avg = done.length ? Math.round(done.reduce((n, r) => n + r.score, 0) / done.length) : 0;
     box.innerHTML =
       (over > 0 ? `<p class="hint">⚠️ ${over} extra domain(s) skipped — bulk limit is 10 per run.</p>` : "") +
-      `<table class="bulk-table"><tr><th>Domain</th><th>Score</th><th>Issues</th><th>Blacklist</th></tr>` +
-      rows.map((r) => r.blocked
-        ? `<tr><td>${esc(r.d)}</td><td colspan="3">🎟️ Out of tokens — come back tomorrow</td></tr>`
-        : r.error
-        ? `<tr><td>${esc(r.d)}</td><td colspan="3">Check failed — try again</td></tr>`
-        : `<tr><td><a href="?d=${encodeURIComponent(r.d)}">${esc(r.d)}</a></td>` +
-          `<td><b>${r.score}/100</b></td><td>${esc(r.issues)}</td>` +
-          `<td>${r.listed.length ? "🚫 " + esc(r.listed.join(", ")) : "Clean ✅"}</td></tr>`).join("") +
-      `</table>` +
+      `<div style="overflow-x:auto"><table class="bulk-table"><tr><th>Domain</th><th>Score</th><th>Grade</th><th>SPF</th><th>DKIM</th><th>DMARC</th><th>MX</th><th>Issues</th><th>Blacklist</th></tr>` +
+      rows.map((r) => {
+        if (r.blocked) return `<tr><td>${esc(r.d)}</td><td colspan="8">🎟️ Out of tokens — come back tomorrow</td></tr>`;
+        if (r.error) return `<tr><td>${esc(r.d)}</td><td colspan="8">Check failed — try again</td></tr>`;
+        const cell = (id) => { const x = (r.results||[]).find((y)=>y.id===id); return x ? `${x.status} (${x.points ?? POINTS[x.status] ?? 0}/25)` : "—"; };
+        const grade = r.score>=90?"A":r.score>=80?"B":r.score>=65?"C":r.score>=50?"D":"F";
+        return `<tr><td><a href="?d=${encodeURIComponent(r.d)}">${esc(r.d)}</a></td>` +
+          `<td><b>${r.score}/100</b></td><td><b>${grade}</b></td>` +
+          `<td>${esc(cell("spf"))}</td><td>${esc(cell("dkim"))}</td><td>${esc(cell("dmarc"))}</td><td>${esc(cell("mx"))}</td>` +
+          `<td>${esc(r.issues)}</td>` +
+          `<td>${r.listed.length ? "🚫 " + esc(r.listed.join(", ")) : "Clean ✅"}</td></tr>`;
+      }).join("") +
+      `</table></div>` +
+      (done.length ? `<p><button class="go" id="bulkCsv">⬇ Export full CSV (SPF · DKIM · DMARC · MX)</button></p>` : "") +
       (done.length ? `<p class="hint">Average score: <b>${avg}/100</b> across ${done.length} domain(s). Click a domain for its full report.</p>` : "") +
       `<div class="bulk-cta"><b>Need the full audit?</b><br>` +
       `Muhammad Abdullah Khan can audit and fix your complete domain list — SPF, DKIM, DMARC, blacklists and warmup.` +
       `<br><a href="${cfg.askFiverr}" target="_blank" rel="noopener">Hire on Fiverr</a>` +
       `<a href="${cfg.askLinkedIn}" target="_blank" rel="noopener">Contact on LinkedIn</a></div>`;
+    const csvBtn = $("bulkCsv");
+    if (csvBtn) csvBtn.addEventListener("click", () => {
+      const head = ["domain","score","grade","spf_status","spf_points","spf_record","dkim_status","dkim_points","dkim_record","dmarc_status","dmarc_points","dmarc_record","mx_status","mx_points","mx_record","issues","blacklist"];
+      const q = (v) => '"' + String(v ?? "").replace(/"/g,'""') + '"';
+      const lines = [head.join(",")].concat(done.map((r)=>{
+        const g=(id)=> (r.results||[]).find((y)=>y.id===id)||{};
+        const grade=r.score>=90?"A":r.score>=80?"B":r.score>=65?"C":r.score>=50?"D":"F";
+        return [r.d,r.score,grade,g("spf").status,g("spf").points,g("spf").record,g("dkim").status,g("dkim").points,g("dkim").record,g("dmarc").status,g("dmarc").points,g("dmarc").record,g("mx").status,g("mx").points,g("mx").record,r.issues,r.listed.length?r.listed.join("; "):"Clean"].map(q).join(",");
+      }));
+      const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/csv"}));a.download="email-auth-bulk-report.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);SFX.copy();
+    });
     SFX.fanfare(avg);
   });
 
