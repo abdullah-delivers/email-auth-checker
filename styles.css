@@ -212,3 +212,8 @@ body.light{color:#1e2a3a}
 body.light .panel,body.light .card,body.light .settings-panel{background:rgba(240,245,249,.96);border:1px solid #bfd2dd;color:#1e2a3a;box-shadow:0 8px 24px rgba(7,11,36,.08)}
 body.light input,body.light textarea,body.light select{background:#eef3f8;color:#1e2a3a;border:1px solid #a9c0d2}
 body.light .footer-col a{color:#2f4bd6}
+
+/* Bulk results: scrollable both ways, sticky header */
+#bulkResults{max-height:70vh;overflow:auto;border-radius:14px;margin-top:14px;scrollbar-width:thin}
+#bulkResults .bulk-table{margin-top:0;min-width:860px}
+#bulkResults .bulk-table th{position:sticky;top:0;z-index:2}
