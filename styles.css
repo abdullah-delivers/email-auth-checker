@@ -215,7 +215,7 @@ body.light .footer-col a{color:#2f4bd6}
 
 /* Bulk results: scrollable both ways, sticky header */
 #bulkResults{max-height:70vh;overflow:auto;border-radius:14px;margin-top:14px;scrollbar-width:thin}
-#bulkResults .bulk-table{margin-top:0;min-width:860px}
+#bulkResults .bulk-table{margin-top:0;min-width:1500px}
 #bulkResults .bulk-table th{position:sticky;top:0;z-index:2}
 /* Bulk table respects dark/light */
 body:not(.light) .bulk-table td{background:rgba(16,26,77,.92);color:#e8eeff;border-bottom:1px solid rgba(25,227,255,.25)}
