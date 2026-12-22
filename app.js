@@ -412,7 +412,8 @@
     const domains = parseDomains($("bulkInput").value);
     const box = $("bulkResults");
     if (!domains.length) { box.innerHTML = "<p class='hint'>Paste at least one valid domain first.</p>"; return; }
-    const capped = domains.slice(0, 10);
+    const isOwner = !!localStorage.getItem("eac-owner");
+    const capped = isOwner ? domains : domains.slice(0, 10);
     const over = domains.length - capped.length;
     SFX.start();
     $("bulkGo").disabled = true;
@@ -448,7 +449,7 @@
     const done = rows.filter((r) => r.score !== undefined);
     const avg = done.length ? Math.round(done.reduce((n, r) => n + r.score, 0) / done.length) : 0;
     box.innerHTML =
-      (over > 0 ? `<p class="hint">⚠️ ${over} extra domain(s) skipped — bulk limit is 10 per run.</p>` : "") +
+      (over > 0 ? `<p class="hint">⚠️ ${over} extra domain(s) skipped — bulk limit is 10 per run (owner mode: unlimited).</p>` : "") +
       `<div style="overflow-x:auto"><table class="bulk-table"><tr><th>Domain</th><th>Score</th><th>Grade</th><th>SPF</th><th>DKIM</th><th>DMARC</th><th>MX</th><th>Issues</th><th>Blacklist</th></tr>` +
       rows.map((r) => {
         if (r.blocked) return `<tr><td>${esc(r.d)}</td><td colspan="8">🎟️ Out of tokens — come back tomorrow</td></tr>`;
