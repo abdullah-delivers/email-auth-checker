@@ -157,7 +157,7 @@ footer a:hover{text-decoration:underline}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 
 /* Appearance: designs + light mode + brightness */
-body{filter:brightness(var(--bright,1))}
+.wrap,.bg{filter:brightness(var(--bright,1))}
 .appearance{position:fixed;top:14px;right:14px;z-index:60;display:flex;gap:8px}
 .theme-toggle{width:46px;height:46px;border-radius:999px;border:2px solid rgba(25,227,255,.7);
   background:linear-gradient(135deg,#101a4d,#2f4bd6);color:#fff;font-size:20px;cursor:pointer;
