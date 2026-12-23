@@ -454,24 +454,24 @@
     const avg = done.length ? Math.round(done.reduce((n, r) => n + r.score, 0) / done.length) : 0;
     box.innerHTML =
       (over > 0 ? `<p class="hint">⚠️ ${over} extra domain(s) skipped — bulk limit is 10 per run (owner mode: unlimited).</p>` : "") +
-      `<div style="overflow-x:auto"><table class="bulk-table"><tr><th>Domain</th><th>Score</th><th>Grade</th><th>SPF</th><th>DKIM</th><th>DMARC</th><th>MX</th><th>Registrar</th><th>DNS host</th><th>Registered</th><th>Expires</th><th>Nameservers</th><th>BIMI</th><th>MTA-STS</th><th>TLS-RPT</th><th>Issues</th><th>Blacklist</th></tr>` +
+      `<div style="overflow-x:auto"><table class="bulk-table"><tr><th>Domain</th><th>Score</th><th>Grade</th><th>SPF</th><th>DKIM</th><th>DMARC</th><th>MX</th><th>Registrar</th><th>Owner</th><th>DNS host</th><th>Registered</th><th>Domain age</th><th>Expires</th><th>Nameservers</th><th>BIMI</th><th>MTA-STS</th><th>TLS-RPT</th><th>Issues</th><th>Blacklist</th></tr>` +
       rows.map((r) => {
-        if (r.blocked) return `<tr><td>${esc(r.d)}</td><td colspan="17">🎟️ Out of tokens — come back tomorrow</td></tr>`;
-        if (r.error) return `<tr><td>${esc(r.d)}</td><td colspan="17">Check failed — try again</td></tr>`;
+        if (r.blocked) return `<tr><td>${esc(r.d)}</td><td colspan="18">🎟️ Out of tokens — come back tomorrow</td></tr>`;
+        if (r.error) return `<tr><td>${esc(r.d)}</td><td colspan="18">Check failed — try again</td></tr>`;
         const cell = (id) => { const x = (r.results||[]).find((y)=>y.id===id); return x ? `${x.status} (${x.points ?? POINTS[x.status] ?? 0}/25)` : "—"; };
         const grade = r.score>=90?"A":r.score>=80?"B":r.score>=65?"C":r.score>=50?"D":"F";
         return `<tr><td><a href="?d=${encodeURIComponent(r.d)}">${esc(r.d)}</a></td>` +
           `<td><b>${r.score}/100</b></td><td><b>${grade}</b></td>` +
           `<td>${esc(cell("spf"))}</td><td>${esc(cell("dkim"))}</td><td>${esc(cell("dmarc"))}</td><td>${esc(cell("mx"))}</td>` +
-          `<td>${esc((r.info||{}).registrar||"—")}</td><td>${esc((r.info||{}).dnsHost||"—")}</td>` +
-          `<td>${esc((r.info||{}).registered||"—")}</td><td>${esc((r.info||{}).expires||"—")}</td>` +
+          `<td>${esc((r.info||{}).registrar||"—")}</td><td>${esc((r.info||{}).owner||"Privacy-protected")}</td><td>${esc((r.info||{}).dnsHost||"—")}</td>` +
+          `<td>${esc((r.info||{}).registered||"—")}</td><td>${(r.info||{}).registered ? Math.max(0, Math.round((Date.now() - new Date(r.info.registered)) / 86400000)) + " days" : "—"}</td><td>${esc((r.info||{}).expires||"—")}</td>` +
           `<td>${esc(((r.info||{}).nameservers||[]).join(", ")||"—")}</td>` +
           `<td>${(r.adv||[]).find(a=>a.name==="BIMI")?.found?"✅":"⚪"}</td><td>${(r.adv||[]).find(a=>a.name==="MTA-STS")?.found?"✅":"⚪"}</td><td>${(r.adv||[]).find(a=>a.name==="TLS-RPT")?.found?"✅":"⚪"}</td>` +
           `<td>${esc(r.issues)}</td>` +
           `<td>${r.listed.length ? "🚫 " + esc(r.listed.join(", ")) : "Clean ✅"}</td></tr>`;
       }).join("") +
       `</table></div>` +
-      (done.length ? `<p><button class="go" id="bulkCsv">⬇ Export full CSV (SPF · DKIM · DMARC · MX)</button></p>` : "") +
+      (done.length ? `<p><button class="go" id="bulkCsv">⬇ Export full CSV (all settings)</button></p>` : "") +
       (done.length ? `<p class="hint">Average score: <b>${avg}/100</b> across ${done.length} domain(s). Click a domain for its full report.</p>` : "") +
       `<div class="bulk-cta"><b>Need the full audit?</b><br>` +
       `Muhammad Abdullah Khan can audit and fix your complete domain list — SPF, DKIM, DMARC, blacklists and warmup.` +
@@ -479,12 +479,12 @@
       `<a href="${cfg.askLinkedIn}" target="_blank" rel="noopener">Contact on LinkedIn</a></div>`;
     const csvBtn = $("bulkCsv");
     if (csvBtn) csvBtn.addEventListener("click", () => {
-      const head = ["domain","score","grade","spf_status","spf_points","spf_record","dkim_status","dkim_points","dkim_record","dmarc_status","dmarc_points","dmarc_record","mx_status","mx_points","mx_record","registrar","dns_host","registered","expires","nameservers","bimi","mta_sts","tls_rpt","issues","blacklist"];
+      const head = ["domain","score","grade","spf_status","spf_points","spf_record","dkim_status","dkim_points","dkim_record","dmarc_status","dmarc_points","dmarc_record","mx_status","mx_points","mx_record","registrar","owner","dns_host","registered","domain_age_days","expires","nameservers","bimi","bimi_record","mta_sts","mta_sts_record","tls_rpt","tls_rpt_record","issues","blacklist"];
       const q = (v) => '"' + String(v ?? "").replace(/"/g,'""') + '"';
       const lines = [head.join(",")].concat(done.map((r)=>{
         const g=(id)=> (r.results||[]).find((y)=>y.id===id)||{};
         const grade=r.score>=90?"A":r.score>=80?"B":r.score>=65?"C":r.score>=50?"D":"F";
-        return [r.d,r.score,grade,g("spf").status,g("spf").points,g("spf").record,g("dkim").status,g("dkim").points,g("dkim").record,g("dmarc").status,g("dmarc").points,g("dmarc").record,g("mx").status,g("mx").points,g("mx").record,(r.info||{}).registrar,(r.info||{}).dnsHost,(r.info||{}).registered,(r.info||{}).expires,((r.info||{}).nameservers||[]).join("; "),(r.adv||[]).find(a=>a.name==="BIMI")?.found?"yes":"no",(r.adv||[]).find(a=>a.name==="MTA-STS")?.found?"yes":"no",(r.adv||[]).find(a=>a.name==="TLS-RPT")?.found?"yes":"no",r.issues,r.listed.length?r.listed.join("; "):"Clean"].map(q).join(",");
+        return [r.d,r.score,grade,g("spf").status,g("spf").points,g("spf").record,g("dkim").status,g("dkim").points,g("dkim").record,g("dmarc").status,g("dmarc").points,g("dmarc").record,g("mx").status,g("mx").points,g("mx").record,(r.info||{}).registrar,(r.info||{}).owner||"Privacy-protected",(r.info||{}).dnsHost,(r.info||{}).registered,(r.info||{}).registered?Math.max(0,Math.round((Date.now()-new Date(r.info.registered))/86400000)):"",(r.info||{}).expires,((r.info||{}).nameservers||[]).join("; "),(r.adv||[]).find(a=>a.name==="BIMI")?.found?"yes":"no",(r.adv||[]).find(a=>a.name==="BIMI")?.record||"",(r.adv||[]).find(a=>a.name==="MTA-STS")?.found?"yes":"no",(r.adv||[]).find(a=>a.name==="MTA-STS")?.record||"",(r.adv||[]).find(a=>a.name==="TLS-RPT")?.found?"yes":"no",(r.adv||[]).find(a=>a.name==="TLS-RPT")?.record||"",r.issues,r.listed.length?r.listed.join("; "):"Clean"].map(q).join(",");
       }));
       const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/csv"}));a.download="email-auth-bulk-report.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);SFX.copy();
     });
