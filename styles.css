@@ -222,3 +222,7 @@ body:not(.light) .bulk-table td{background:rgba(16,26,77,.92);color:#e8eeff;bord
 body:not(.light) .bulk-table a{color:#7dd3fc}
 body.light .bulk-table td{background:#f4f8fb;color:#1e2a3a}
 .appearance{z-index:9999}
+
+body.light .bg{background:linear-gradient(135deg,#e8eef4,#d7e3ee 55%,#e2e8f2)!important}
+.appearance{position:fixed!important;top:14px;right:14px;z-index:9999}
+.settings-panel{z-index:10000}
