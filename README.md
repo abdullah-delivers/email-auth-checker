@@ -98,8 +98,8 @@ foundation is not silently broken.
 
 ## About
 
-Built by Muhammad Abdullah Khan — email deliverability engineer and cyber
-security graduate. I fix SPF/DKIM/DMARC and set up Instantly/Smartlead
+Built by Muhammad Abdullah Khan — email deliverability specialist and
+cold email campaign management. I fix SPF/DKIM/DMARC and set up Instantly/Smartlead
 sending infrastructure. Find me on LinkedIn:
 linkedin.com/in/muhammad-abdullah-khan-deliverability
 
